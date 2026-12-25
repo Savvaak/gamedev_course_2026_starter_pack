@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { Harbor, TARGET, LIMIT, type Dock, type Signal } from './Harbor';
 import { drawChart, DOCK_NAMES } from './Chart';
+import { startAttempt, track } from './analytics';
 function el<T extends HTMLElement=HTMLElement>(id:string):T{return document.getElementById(id) as T}
 function time(sec:number):string{const n=Math.floor(sec);return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
 function personalBest(value=0):number{
@@ -21,9 +22,9 @@ export class GameScene extends Phaser.Scene {
       texture.setSize(Math.max(1,Math.round(size.width)),Math.max(1,Math.round(size.height)));
       image.setDisplaySize(texture.width,texture.height);this.redraw();
     });
-    for(const r of [0,1] as Dock[])el('route'+r).onclick=()=>this.choose(r);
+    for(const r of [0,1] as Dock[])el('route'+r).onclick=()=>this.choose(r,'pointer');
     el('action').onclick=()=>this.harbor.status==='paused'?this.togglePause():this.start();
-    el('pause').onclick=()=>this.togglePause();el('yield').onclick=()=>this.yieldWay();
+    el('pause').onclick=()=>this.togglePause();el('yield').onclick=()=>this.yieldWay('pointer');
     document.addEventListener('visibilitychange',()=>{if(document.hidden&&this.harbor.status==='active')this.togglePause()});
     window.addEventListener('keydown',e=>this.handleKey(e));
     this.redraw();this.hud();
@@ -32,9 +33,9 @@ export class GameScene extends Phaser.Scene {
     if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
     if(['Escape','KeyP'].includes(e.code)&&['active','paused'].includes(this.harbor.status)){e.preventDefault();this.togglePause();return}
     if(this.harbor.status!=='active')return;
-    if(e.code==='KeyH'){e.preventDefault();this.yieldWay();return}
+    if(e.code==='KeyH'){e.preventDefault();this.yieldWay('keyboard');return}
     if(['Digit1','Digit2','Numpad1','Numpad2','Space'].includes(e.code)){
-      e.preventDefault();this.choose(e.code==='Space'?(1-this.harbor.route) as Dock:e.code.endsWith('1')?0:1);
+      e.preventDefault();this.choose(e.code==='Space'?(1-this.harbor.route) as Dock:e.code.endsWith('1')?0:1,'keyboard');
     }
   }
   private togglePause():void{
@@ -45,12 +46,13 @@ export class GameScene extends Phaser.Scene {
     }
     this.hud();
   }
-  private choose(route:Dock):void{
+  private choose(route:Dock,input:'keyboard'|'pointer'):void{
     if(this.harbor.status!=='active')return;
-    this.harbor.choose(route);this.hud();this.toast('Путь открыт: '+DOCK_NAMES[route],'route');
+    this.harbor.choose(route);track('first_action',{...this.stats(),input});this.hud();this.toast('Путь открыт: '+DOCK_NAMES[route],'route');
   }
-  private yieldWay():void{
+  private yieldWay(input:'keyboard'|'pointer'):void{
     if(this.harbor.yieldWay()){
+      track('first_action',{...this.stats(),input});
       this.toast('Паром ждёт · буксир проходит','good');
       el('message').textContent='Приоритет отдан буксиру. Паром продолжит рейс сам.';this.hud();
     }
@@ -63,7 +65,8 @@ export class GameScene extends Phaser.Scene {
     const out=el('toast');out.hidden=false;out.textContent=text;out.dataset.kind=kind;this.hideToastAt=this.harbor.elapsed+2.6;
   }
   private start():void{
-    this.harbor.start();this.trafficStamp='';el('overlay').hidden=true;el('toast').hidden=true;
+    if(this.harbor.status==='won'||this.harbor.status==='lost')track('restart',this.stats());
+    this.harbor.start();startAttempt();this.trafficStamp='';el('overlay').hidden=true;el('toast').hidden=true;
     el('message').textContent='Первый паром идёт на ▲ Русский. Этот путь уже открыт.';this.hud();this.redraw();
   }
   private hud():void{
@@ -83,6 +86,17 @@ export class GameScene extends Phaser.Scene {
     const line1=b?'РЕЙС '+String(b.id).padStart(2,'0')+'  /  '+DOCK_NAMES[b.dock]:'ДО СЛЕДУЮЩЕГО РЕЙСА';
     const line2=b?(b.hold>0?'Ждёт буксир':b.crossing&&!b.yielded?'! Нужен пропуск':'Вход '+(b.approach?'Б':'А'))+' · буй через '+Math.ceil(h.untilFork(b))+' с':Math.max(0,Math.ceil(h.nextArrival))+' с';
     if(line1+line2!==this.trafficStamp){el('callsign').textContent=line1;el('request').textContent=line2;this.trafficStamp=line1+line2}
+  }
+  private stats():Record<string,number>{
+    const h=this.harbor;return {phase:h.phase+1,delivered:h.delivered,score:h.score,mistakes:LIMIT-h.lives,elapsed_s:Math.floor(h.elapsed)};
+  }
+  private record(events:Signal[]):void{
+    const h=this.harbor,stats=this.stats();
+    if(events.includes('delivery')&&h.delivered===1)track('first_delivery',stats);
+    if(events.includes('phase'))track(h.phase===1?'phase_2_reached':'phase_3_reached',stats);
+    if(events.includes('error'))track('routing_error',{...stats,reason:h.lastReason});
+    if(events.includes('win'))track('shift_completed',stats);
+    if(events.includes('win')||events.includes('lose'))track('game_over',{...stats,outcome:h.status==='won'?'win':'loss'});
   }
   private report(events:Signal[]):void{
     const h=this.harbor;
@@ -111,7 +125,7 @@ export class GameScene extends Phaser.Scene {
     if(!this.chart||this.harbor.status!=='active')return;
     const events=this.harbor.step(Math.min(delta/1000,.10));
     if(!el('toast').hidden&&this.harbor.elapsed>=this.hideToastAt)el('toast').hidden=true;
-    if(events.length){this.report(events);this.hud()}else this.traffic();
+    if(events.length){this.record(events);this.report(events);this.hud()}else this.traffic();
     this.redraw();
   }
 }
