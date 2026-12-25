@@ -1,4 +1,5 @@
 import './menu.css';
+import { analyticsConfigured, getAnalyticsConsent, setAnalyticsConsent } from './game/analytics';
 import { economy, THEMES, type MapTheme } from './game/economy';
 import { SKINS, skinPreviewSvg, type ShipSkin } from './game/skins';
 
@@ -28,7 +29,18 @@ export function createMenu(options: Options) {
   let shopPage: ShopPage = 'skins';
   let notice = '';
 
-  const home = () => `<article class="hq-home">
+  const consentPanel = (compact=false): string => {
+    if(!analyticsConfigured)return '';
+    const consent=getAnalyticsConsent();
+    if(compact&&consent!=='unset')return `<div class="hq-analytics-summary"><span>Аналитика: ${consent==='granted'?'разрешена':'отключена'}</span><button data-page="rules" class="hq-inline">Изменить выбор ›</button></div>`;
+    return `<section class="hq-consent" aria-label="Согласие на аналитику">
+      <div class="hq-consent-title"><strong>Игровая аналитика — по желанию</strong><span role="status" class="hq-consent-badge">${consent==='granted'?'РАЗРЕШЕНА':consent==='denied'?'ОТКЛЮЧЕНА':'НЕ ВЫБРАНО'}</span></div>
+      <p>Яндекс Метрика помогает улучшать игру. Передаются технические данные браузера и устройства, IP, cookie/идентификаторы визита и события основной смены. Без разрешения статистика отключена; играть можно сразу, в том числе без аналитики.</p>
+      <details><summary>Подробнее о данных</summary><p>События: старт, первое действие и доставка, достигнутые этапы, ошибки, завершение и повтор. Параметры: очки, игровое время, число рейсов и ошибок, тип ввода, исход, причина ошибки, номер этапа, версия игры и случайный ID отдельной попытки. Имя, локальный профиль, баланс и покупки не передаются; Вебвизор отключён. В тренировке игровых событий нет. См. <a href="https://yandex.ru/legal/confidential/" target="_blank" rel="noopener noreferrer">политику конфиденциальности Яндекса</a>. Выбор можно изменить здесь в любой момент.</p></details>
+      <div class="hq-consent-actions"><button data-consent="granted" aria-pressed="${consent==='granted'}">Разрешить аналитику</button><button data-consent="denied" aria-pressed="${consent==='denied'}">Играть без аналитики</button></div></section>`;
+  };
+
+  const home = () => `${consentPanel(true)}<article class="hq-home">
     <div class="hq-intro"><small class="hq-kicker">ОПЕРАТИВНЫЙ ТЕРМИНАЛ · СМЕНА 03</small>
       <h1>Город ждёт.<br><span>Паромы идут.</span></h1>
       <p>Управляй буями и разводи рейсы между причалами. От каждого твоего решения зависит ночная переправа Владивостока.</p>
@@ -62,7 +74,7 @@ export function createMenu(options: Options) {
   const rules = () => `<header class="hq-section-title"><small class="hq-kicker">03 / ДОПУСК К ВАХТЕ</small><h2>Инструктаж</h2><p>Каждый паром имеет знак назначения. Выставь нужный путь до буя. После буя выбранный маршрут закрепляется.</p></header>
     <div class="hq-rule-stages"><article><span>01</span><div><h3>Разгон</h3><p>Переключай вход А. ▲ Русский и ◆ Золотой. Не жди первого промаха: первый рейс уже требует решения.</p></div></article><article><span>02</span><div><h3>Два входа</h3><p>Откроется Б и собственный набор кнопок. Следи сразу за двумя независимыми заявками. Экспресс идёт быстрее и стоит на 60 очков больше.</p></div></article><article><span>03</span><div><h3>Час пик</h3><p>Скорость растёт, появляются буксиры и скрытые заявки: дождись, пока знак назначения сменит «?», затем выбери маршрут. При предупреждении уступи дорогу до буя.</p></div></article><article><span>04</span><div><h3>Штормовой поток</h3><p>Вход В тоже получает собственный буй. Управляй тремя независимыми направлениями одновременно (1–6). Скоростная волна предупреждает заранее — паромы «ТУРБО» проходят к бую намного быстрее. Следи за отсчётом каждого рейса и не путай входы.</p></div></article></div>
     <h3 class="hq-subtitle">Управление <span>КЛАВИАТУРА / КАСАНИЕ</span></h3><div class="hq-controls-guide"><div><kbd>1</kbd><kbd>2</kbd><span>Стрелка А</span></div><div><kbd>3</kbd><kbd>4</kbd><span>Стрелка Б</span></div><div><kbd>5</kbd><kbd>6</kbd><span>Стрелка В</span></div><div><kbd>H</kbd><span>Пропустить буксир</span></div><div><kbd>C</kbd><span>Оснащение (пауза)</span></div><div><kbd>P</kbd><kbd>Esc</kbd><span>Пауза</span></div></div>
-    <p class="hq-muted">На телефоне нажимай одноимённые кнопки. В тренировке отдельный пробный бюджет 1800, который пополняют доставки; реальные кредиты и рекорд не меняются. В основной смене накопления сохраняются на этом устройстве.</p>
+    ${consentPanel()}<p class="hq-muted">На телефоне нажимай одноимённые кнопки. В тренировке отдельный пробный бюджет 1800, который пополняют доставки; реальные кредиты и рекорд не меняются. В основной смене накопления сохраняются на этом устройстве.</p>
     <button class="hq-secondary hq-move" data-mode="training">Попробовать тренировку <span aria-hidden="true">›</span></button>`;
   const journal = () => {
     const last = economy.last;
@@ -92,9 +104,15 @@ export function createMenu(options: Options) {
     if (station) station.inert = false;
   }
   root.addEventListener('click', e => {
-    const target = (e.target as Element).closest<HTMLElement>('[data-page],[data-mode],[data-theme],[data-shop],[data-skin]');
+    const target = (e.target as Element).closest<HTMLElement>('[data-page],[data-mode],[data-theme],[data-shop],[data-skin],[data-consent]');
     if (!target) return;
     e.preventDefault();
+    const consent=target.dataset.consent;
+    if(consent==='granted'||consent==='denied'){
+      setAnalyticsConsent(consent);refresh(false);
+      const focus=root.querySelector<HTMLButtonElement>(`[data-consent="${consent}"]`)??root.querySelector<HTMLButtonElement>('.hq-analytics-summary button');
+      focus?.focus({preventScroll:true});return;
+    }
     const page = target.dataset.page as Page | undefined;
     if (page && tabs.includes(page)) { current=page; notice=''; if(page==='shop') shopPage='skins'; refresh(); return; }
     const section=target.dataset.shop as ShopPage | undefined;

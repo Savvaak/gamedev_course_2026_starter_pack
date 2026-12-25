@@ -41,3 +41,31 @@ test('no browser, no counter, or broken receiver must not break gameplay', () =>
   const a = createAnalytics(() => { throw Error('blocked'); }, () => 'id');
   assert.doesNotThrow(() => { a.startAttempt(); a.track('game_over',{outcome:'loss'}); });
 });
+
+test('consent defaults to no collection; denial/grant persist separately from game profile', async () => {
+  const {createConsentStore,ANALYTICS_CONSENT_KEY}=await import('../src/game/analytics.ts');
+  const storage=new Map();
+  const adapter={getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)};
+  let consent=createConsentStore(adapter);
+  assert.equal(consent.get(),'unset');
+  assert.equal(consent.set('denied'),true);
+  assert.equal(storage.get(ANALYTICS_CONSENT_KEY),'denied');
+  consent=createConsentStore(adapter);assert.equal(consent.get(),'denied');
+  consent.set('granted');assert.equal(createConsentStore(adapter).get(),'granted');
+  consent.sync('garbage');assert.equal(consent.get(),'unset');
+  const blocked=createConsentStore({getItem(){throw Error('blocked')},setItem(){throw Error('blocked')}});
+  assert.equal(blocked.get(),'unset');assert.equal(blocked.set('granted'),false);assert.equal(blocked.get(),'granted');
+});
+test('consent gate sends only consented new attempts; refusal and withdrawal drop rather than buffer', async () => {
+  const {createConsentGate}=await import('../src/game/analytics.ts');
+  let consent='unset';const actual=[];
+  const gate=createConsentGate(()=>consent,(goal,params)=>actual.push({goal,params}));
+  gate.send('game_start',{attempt_id:'a1'});gate.send('first_action',{});
+  consent='granted';gate.send('first_delivery',{}); // cannot opt in retrospectively/mid-attempt
+  assert.deepEqual(actual,[]);
+  gate.send('game_start',{attempt_id:'a2'});gate.send('first_action',{});
+  consent='denied';gate.reset();gate.send('first_delivery',{});
+  consent='granted';gate.send('game_over',{});gate.send('restart',{});
+  gate.send('game_start',{attempt_id:'a3'});gate.send('first_delivery',{});
+  assert.deepEqual(actual.map(e=>e.goal),['game_start','first_action','game_start','first_delivery']);
+});

@@ -184,3 +184,30 @@
   .hq-skin-state { font-size:10px; }
   .hq-store-tab { min-height:44px!important; font-size:12px!important; }
 }
+
+/* Optional analytics, with the same visual weight for acceptance and refusal. */
+.hq-consent { background:#182f36; border:1px solid #537169; border-radius:5px; padding:12px 14px; margin:0 0 18px; }
+.hq-rule-stages ~ .hq-consent { margin-top:16px; }
+.hq-consent-title { display:flex; align-items:center; justify-content:space-between; gap:9px; margin-bottom:5px; }
+.hq-consent-title strong { color:#e9eee0; font-size:14px; }
+.hq-consent-badge { color:#aac8bd; font:700 9px/1.3 ui-monospace,Consolas,monospace; letter-spacing:.06em; white-space:nowrap; }
+.hq-consent p { color:#c0d1cc; font-size:12px; line-height:1.45; }
+.hq-consent details { color:#b9ddcf; font-size:12px; margin-top:7px; }
+.hq-consent details summary { cursor:pointer; font-weight:650; }
+.hq-consent details p { margin-top:7px; }
+.hq-consent a { color:#9fe3c8; text-decoration:underline; }
+.hq-consent-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+.hq-consent-actions button { background:#24474b; border:1px solid #72958b; color:#ebf2df!important; border-radius:4px; padding:8px 6px; text-align:center!important; font:bold 12px/1.3 system-ui,sans-serif!important; min-height:44px; }
+.hq-consent-actions button:hover { background:#365d5d; }
+.hq-consent-actions button[aria-pressed=true] { outline:1px solid #a7e3ce; background:#34555a; }
+.hq-analytics-summary { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:30px; margin-bottom:10px; padding:3px 10px; background:#1a363b; color:#b5cdc4; border:1px solid #496861; border-radius:4px; font-size:11px; }
+.hq-analytics-summary .hq-inline { text-align:right!important; font-size:11px!important; }
+@media(max-width:630px){
+  .hq-consent{padding:9px;margin-bottom:12px}
+  .hq-consent-title strong{font-size:12px}
+  .hq-consent-title{gap:5px}
+  .hq-consent-badge{font-size:8px}
+  .hq-consent p,.hq-consent details{font-size:11px}
+  .hq-consent-actions{gap:5px;margin-top:8px}
+  .hq-consent-actions button{font-size:11px!important}
+}
