@@ -2,17 +2,10 @@ import Phaser from 'phaser';
 import { GameScene } from './GameScene';
 
 export function createGame(parent: string): Phaser.Game {
-  const config: Phaser.Types.Core.GameConfig = {
-    type: Phaser.AUTO,
-    parent,
-    width: window.innerWidth,
-    height: window.innerHeight,
-    backgroundColor: '#0a0a12',
-    scene: [GameScene],
-    scale: {
-      mode: Phaser.Scale.RESIZE,
-    },
-  };
-
-  return new Phaser.Game(config);
+  return new Phaser.Game({
+    type: Phaser.CANVAS, parent, width: 720, height: 370, backgroundColor: '#102d35',
+    scene: [GameScene], audio: { noAudio: true },
+    scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+    fps: { target: 40 },
+  });
 }
