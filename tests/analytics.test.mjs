@@ -22,17 +22,18 @@ test('start, milestones, completion, replay: eight distinct goals, identifiers p
   assert.deepEqual(a.log.map(r => r.name), ['game_start','first_action','first_delivery',
     'phase_reached','phase_reached','routing_error','shift_completed','game_over','restart','game_start','first_action']);
   assert.deepEqual(a.log.filter(r => r.name === 'phase_reached').map(r => r.phase), [2,3]);
+  assert.equal(GAME_VERSION, '1.1.0');
   assert.ok(a.log.slice(0,9).every(r => r.attempt_id === 'a1' && r.game_version === GAME_VERSION));
   assert.equal(a.log.at(-1).attempt_id, 'a2');
 });
-test('allowlist, three separate errors and loss; no arbitrary or identifying inputs in payload', () => {
+test('allowlist, four accumulated errors (after a repair) and loss; no arbitrary or identifying inputs in payload', () => {
   const a = recorder(); a.startAttempt(); a.track('something_private');
   a.track('routing_error', { mistakes: 0 }); a.track('routing_error', {});
-  for (const n of [1,2,3]) a.track('routing_error', { mistakes:n, reason:'crossing' });
+  for (const n of [1,2,3,4]) a.track('routing_error', { mistakes:n, reason:'crossing' });
   a.track('game_over', { outcome:'loss', delivered:4.85, phone:'secret', reason:'unsanitized',
     game_version:'wrong', attempt_id:'wrong', score:Infinity, elapsed_s:-2 });
   assert.deepEqual(a.log.at(-1), { name:'game_over', outcome:'loss', delivered:4, game_version:GAME_VERSION, attempt_id:'a1' });
-  assert.equal(a.log.filter(r => r.name === 'routing_error').length,3);
+  assert.equal(a.log.filter(r => r.name === 'routing_error').length,4);
   assert.ok(!a.log.some(r => r.name === 'shift_completed'));
 });
 test('no browser, no counter, or broken receiver must not break gameplay', () => {

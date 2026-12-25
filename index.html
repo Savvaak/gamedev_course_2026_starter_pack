@@ -5,18 +5,27 @@
   <div class="brand"><svg class="crest" width="52" height="54" viewBox="0 0 52 54" fill="none" aria-hidden="true"><rect x="1" y="1" width="50" height="52" rx="9" stroke="currentColor"/><path d="M8 37q5 4 10 0 5 4 10 0 5 4 10 0 4 3 7 1m-34-7 4 4h24l4-9-9 2-2-9h-4v-4h-3v4h-7l-3 10z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m6 13 8-4m-6 8 10-5M21 24h3m3 0h3" stroke="currentColor" stroke-width="2"/></svg><div><small class="label">ВЛАДИВОСТОК · ПОРТОВАЯ СЛУЖБА</small><h1>Последний паром</h1></div></div>
   <div class="head-tools"><span class="call-sign">ДИСПЕТЧЕРСКАЯ<b><i></i> КАНАЛ 16</b></span><button id="pause" class="icon-btn" title="Пауза (P / Esc)" aria-label="Пауза" disabled><span aria-hidden="true" class="pause-bars"></span></button></div>
 </header>
-<section class="strip" aria-label="Состояние смены"><div class="phase-stat"><small>ЭТАП</small><b id="phase">01 / 03</b></div><div><small>ДОСТАВЛЕНО</small><b id="delivered">0 / 50</b></div><div><small>ОЧКИ</small><b id="score">0000</b></div><div><small>ЗАПАС ОШИБОК</small><b id="lives">● ● ●</b></div></section>
+<section class="strip" aria-label="Состояние смены"><div class="phase-stat"><small>ЭТАП</small><b id="phase">01 / 03</b></div><div><small>ДОСТАВЛЕНО</small><b id="delivered">0 / 112</b></div><div><small>ОЧКИ</small><b id="score">0000</b></div><div><small>ЗАПАС ОШИБОК</small><b id="lives">● ● ●</b></div></section>
 <section class="chart" id="chart-frame" aria-label="Карта движения паромов">
   <div id="game"></div>
   <div class="map-tag"><i></i> КАРТА АКВАТОРИИ <span>/ VVO</span></div>
-  <div class="traffic" id="traffic" hidden><b id="callsign"></b><span id="request"></span></div>
+
   <div class="toast" id="toast" hidden></div>
-  <div class="overlay" id="overlay"><article class="card" role="dialog" aria-labelledby="title" aria-describedby="description"><small id="eyebrow" class="label">ИНСТРУКТАЖ / СМЕНА 01</small><h2 id="title">Вахта начинается.</h2><p id="description">Над паромом указан причал: ▲ или ◆. Включи путь с тем же знаком, пока паром не прошёл светящийся буй. Доставь 50 паромов за три этапа. Три ошибки закончат смену.</p><button id="action">Принять вахту</button></article></div>
+  <div class="overlay" id="overlay"><article class="card" role="dialog" aria-labelledby="title" aria-describedby="description"><small id="eyebrow" class="label">ИНСТРУКТАЖ / СМЕНА 01</small><h2 id="title">Вахта начинается.</h2><p id="description">Первый паром идёт к ◆: сразу открой «Золотой». Переключай путь до буя. После 5 доставок откроется второй независимый вход. В смене 112 рейсов и 3 запаса ошибки.</p><button id="action">Принять вахту</button></article></div>
 </section>
 <section class="desk" aria-label="Пульт диспетчера">
-  <div class="transmission"><small class="label">РАДИОЭФИР</small><p id="message" role="status">Пульт готов. Выход на связь после начала смены.</p><span id="phase-line">01 · ТИХАЯ ВОДА</span></div>
-  <div class="controls"><button id="route0" class="route mint"><span class="symbol">▲</span><span><small>ПРИЧАЛ 01</small><b>Русский</b></span><kbd>1</kbd></button><button id="route1" class="route peach"><span class="symbol">◆</span><span><small>ПРИЧАЛ 02</small><b>Золотой</b></span><kbd>2</kbd></button></div>
+  <div class="transmission"><small class="label">РАДИОЭФИР</small><p id="message" role="status">Пульт готов. Выход на связь после начала смены.</p><span id="phase-line">01 · РАЗГОН</span></div>
+  <div class="control-panel" aria-label="Переключатели буёв">
+    <section class="lane-panel" id="lane-a" aria-label="Маршруты входа А">
+      <div class="lane-readout" id="traffic"><strong class="lane-badge">А</strong><div><b id="callsign">ВХОД А</b><span id="request">Ожидание</span></div></div>
+      <div class="controls"><button id="route0" class="route mint" aria-label="Вход А: Русский"><span class="symbol">▲</span><span><small>ПРИЧАЛ 01</small><b>Русский</b></span><kbd>1</kbd></button><button id="route1" class="route peach" aria-label="Вход А: Золотой"><span class="symbol">◆</span><span><small>ПРИЧАЛ 02</small><b>Золотой</b></span><kbd>2</kbd></button></div>
+    </section>
+    <section class="lane-panel lane-alt" id="lane-b" aria-label="Маршруты входа Б" hidden>
+      <div class="lane-readout" id="traffic-b"><strong class="lane-badge">Б</strong><div><b id="callsign-b">ВХОД Б</b><span id="request-b">Ожидание</span></div></div>
+      <div class="controls"><button id="route2" class="route mint" aria-label="Вход Б: Русский"><span class="symbol">▲</span><span><small>ПРИЧАЛ 01</small><b>Русский</b></span><kbd>3</kbd></button><button id="route3" class="route peach" aria-label="Вход Б: Золотой"><span class="symbol">◆</span><span><small>ПРИЧАЛ 02</small><b>Золотой</b></span><kbd>4</kbd></button></div>
+    </section>
+  </div>
   <div class="crossing" id="crossing" hidden><span id="crossing-message">Поперечный фарватер открыт.</span><button id="yield">Пропустить буксир <kbd>H</kbd></button></div>
 </section>
-<footer><span>КАРТА СХЕМАТИЧЕСКАЯ · 43°06′ С. Ш.</span><span>1 / 2 — причал · пробел — сменить · P — пауза</span></footer>
+<footer><span>КАРТА СХЕМАТИЧЕСКАЯ · 43°06′ С. Ш.</span><span>А: 1 / 2 или пробел · Б: 3 / 4 · H — буксир · P — пауза</span></footer>
 </main><script type="module" src="./src/main.ts"></script></body></html>

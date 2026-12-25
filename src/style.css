@@ -2,5 +2,86 @@
 @media(max-width:700px){.station{width:calc(100% - 20px);padding-top:12px}.brand{gap:8px}.crest{width:37px;height:41px}.strip div{display:block;padding:6px 9px}.strip small,.strip b{display:block}.strip small{font-size:8px;margin-bottom:3px}.call-sign{display:none}.brand .label{font-size:8px}.desk{grid-template-columns:1fr;gap:8px}.controls button{min-height:50px}.transmission{position:relative}.transmission p{margin-right:0}.transmission .label{font-size:8px}#phase-line{position:absolute;top:2px;right:0;font-size:8px}.chart{height:clamp(262px,47svh,440px)}.overlay{justify-items:center;padding:14px}.card{width:min(285px,100%);padding:16px 20px}.card p{font-size:13px}.card button{margin-top:12px}.card h2{margin:7px 0}.route kbd,footer span:last-child{display:none}.map-tag{font-size:8px}.toast{font-size:9px;max-width:54%;top:26px}.mast{padding-bottom:9px}}
 @media(max-height:560px) and (min-width:600px){.station{width:min(100% - 18px,920px);padding:3px 0}.mast{padding-bottom:3px}.crest{width:27px;height:30px}.mast h1{font-size:22px}.brand .label,.call-sign,footer{display:none}.icon-btn{width:38px;height:35px;border-radius:4px}.strip div{padding:4px 10px;display:flex}.strip b{font-size:14px}.chart{height:max(180px,calc(100svh - 158px))}.desk{display:grid;grid-template-columns:1fr 1.45fr;padding:5px 9px;gap:10px}.controls .route{min-height:45px}.card{padding:11px 17px}.card h2{font-size:23px;margin:3px 0}.card p{font-size:12px}.card button{margin-top:6px;min-height:38px}.overlay{padding:7px 18px;justify-items:start}.toast{top:5px}#phase-line{position:static}.route kbd{display:none}}
 .pause-bars{display:inline-block;width:12px;height:15px;border-inline:4px solid currentColor;vertical-align:middle}.traffic{pointer-events:none;position:absolute;left:10px;bottom:28px;padding:6px 9px;border-left:2px solid #b4d8b2;background:#122e34ed;font:11px/1.4 ui-monospace,Consolas,monospace;color:#c4d0b7}.traffic b,.traffic span{display:block}.traffic b{color:#f2e7c9}.crossing{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#5c452d;border-top:1px solid #b6ab90;padding-top:8px}.crossing span{font-size:13px}.crossing button{background:#ead9b3;color:#3d3524;min-height:44px;border:1px solid #92774f;border-radius:3px;padding:4px 12px;font-weight:700}.crossing button:not(:disabled){background:#ffd299;border:2px solid #785331}.crossing button:disabled{opacity:.6}.crossing kbd{font-size:10px;margin-left:4px}@media(max-width:700px){.traffic{font-size:10px;bottom:24px;left:6px}.crossing span{font-size:11px}.crossing button{font-size:12px;white-space:nowrap}}
-@media(max-height:560px) and (min-width:600px){.station:has(.crossing:not([hidden])) .chart{height:max(153px,calc(100svh - 203px))}.crossing{padding:0}.crossing button{min-height:40px}.traffic{bottom:19px;font-size:9px;line-height:1.15}}
-@media(max-height:560px) and (min-width:600px){.icon-btn{width:44px;height:44px}.chart{height:max(178px,calc(100svh - 167px))}.station:has(.crossing:not([hidden])) .chart{height:max(149px,calc(100svh - 212px))}}
+@media(max-height:560px) and (min-width:600px){.station:has(#crossing:not([hidden])) .chart{height:max(153px,calc(100svh - 203px))}.crossing{padding:0}.crossing button{min-height:40px}.traffic{bottom:19px;font-size:9px;line-height:1.15}}
+@media(max-height:560px) and (min-width:600px){.icon-btn{width:44px;height:44px}.chart{height:max(178px,calc(100svh - 167px))}.station:has(#crossing:not([hidden])) .chart{height:max(149px,calc(100svh - 212px))}}
+/* Two independent local switches: one pair belongs to each gate. */
+.control-panel{display:grid;gap:7px;min-width:0}
+.lane-panel{--lane:#3d6961;display:grid;grid-template-columns:minmax(116px,.65fr) minmax(0,1.7fr);align-items:center;gap:8px;min-width:0}
+.lane-panel.lane-alt{--lane:#46638c;border-top:1px dashed #aaa991;padding-top:7px}
+.lane-readout{display:flex;gap:7px;align-items:center;color:#3e5249;min-width:0;font:10px/1.25 ui-monospace,Consolas,monospace}
+.lane-readout div{min-width:0}
+.lane-readout b,.lane-readout span{display:block}
+.lane-readout b{color:var(--lane);font-size:11px;line-height:1.2}
+.lane-readout span{margin-top:3px}
+.lane-badge{width:29px;height:29px;display:grid;place-items:center;background:var(--lane);color:#fff;font-size:17px;border-radius:100%;flex:none}
+.lane-alt .lane-badge{border-radius:4px}
+.lane-readout[data-urgent=true] .lane-badge{background:#9a502f}
+.lane-readout[data-urgent=true] span{color:#873e21;font-weight:bold}
+.station:has(#lane-b:not([hidden])) .desk{grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr);gap:12px}
+.station:has(#lane-b:not([hidden])) .route{min-height:49px}
+.control-panel .route{min-width:0}
+@media(max-width:700px){
+  .station:has(#lane-b:not([hidden])) .desk{grid-template-columns:1fr;gap:7px}
+  .lane-panel{grid-template-columns:minmax(0,1fr);gap:4px}
+  .lane-readout{gap:6px}
+  .lane-readout div{display:flex;align-items:center;justify-content:space-between;flex:1;gap:3px}
+  .lane-readout span{margin:0;font-size:10px;text-align:right}
+  .lane-badge{width:23px;height:23px;font-size:13px}
+  .lane-panel.lane-alt{padding-top:5px}
+  .station:has(#lane-b:not([hidden])) .chart{height:clamp(206px,calc(100svh - 334px),430px)}
+  .station:has(#crossing:not([hidden])) .chart{height:clamp(176px,calc(100svh - 430px),374px)}
+  .desk{padding:8px 10px}
+  .control-panel .route{min-height:47px;padding:5px 9px}
+  .control-panel .route[aria-pressed=true]{padding:4px 8px}
+  .crossing{padding-top:5px}
+  .crossing button{min-height:44px}
+}
+@media(max-height:560px) and (min-width:600px){
+  .station:has(#lane-b:not([hidden])) .desk{grid-template-columns:minmax(112px,.55fr) minmax(0,1.65fr);gap:7px;padding:4px 8px}
+  .station:has(#lane-b:not([hidden])) .control-panel{grid-template-columns:1fr 1fr;gap:7px}
+  .lane-panel{grid-template-columns:1fr;gap:3px}
+  .lane-panel.lane-alt{border-top:0;border-left:1px dashed #aaa991;padding:0 0 0 7px}
+  .lane-readout{gap:5px;font-size:9px}
+  .lane-readout div{display:flex;flex:1;align-items:center;justify-content:space-between;gap:2px}
+  .lane-readout b{font-size:9px}
+  .lane-readout span{margin:0;text-align:right}
+  .lane-badge{width:22px;height:22px;font-size:12px}
+  .control-panel .controls{gap:4px}
+  .control-panel .route{min-height:44px;padding:4px 6px;gap:3px}
+  .control-panel .route[aria-pressed=true]{padding:3px 5px}
+  .route .symbol{font-size:17px}.route b{font-size:13px}.route small{font-size:7px}
+  .station:has(#lane-b:not([hidden])) .route{min-height:44px}
+  .station:has(#lane-b:not([hidden])) .chart{height:max(150px,calc(100svh - 171px))}
+  .station:has(#crossing:not([hidden])) .chart{height:max(125px,calc(100svh - 219px))}
+  .crossing button{min-height:44px}
+}
+@media(max-width:360px){
+  .station{width:calc(100% - 12px);padding-top:6px;padding-bottom:6px}
+  .brand{gap:6px;min-width:0}.crest{width:28px;height:32px}.brand .label{font-size:6.5px;letter-spacing:.08em}
+  .mast h1{font-size:21px;white-space:nowrap}
+  .icon-btn{width:44px;height:44px;flex:none}
+  .strip div{padding:6px}.strip small{font-size:7px;letter-spacing:.05em;white-space:nowrap}.strip b{font-size:14px}
+  .desk{padding:5px 7px;gap:5px}.station:has(#lane-b:not([hidden])) .desk{gap:5px}
+  .transmission .label{display:none}.transmission p{font-size:12px;line-height:1.15;margin:2px 0}
+  #phase-line{position:static;display:block;line-height:1.1;font-size:8px}
+  .lane-panel{gap:2px}.control-panel{gap:4px}.lane-panel.lane-alt{padding-top:4px}
+  .lane-badge{width:20px;height:20px;font-size:12px}
+  .lane-readout b,.lane-readout span{font-size:9px}
+  .control-panel .route,.station:has(#lane-b:not([hidden])) .route{min-height:44px}
+  .control-panel .route small{display:none}
+  .station:has(#lane-b:not([hidden])) .chart{height:clamp(175px,calc(100svh - 335px),320px)}
+  .station:has(#crossing:not([hidden])) .chart{height:clamp(147px,calc(100svh - 388px),286px)}
+  .crossing{gap:4px}.crossing span{font-size:10px}.crossing button{padding:4px 7px}
+  footer{padding-top:4px;font-size:8px}
+}
+@media(max-height:560px) and (min-width:600px){
+  .station:has(#lane-b:not([hidden])) .chart{height:max(140px,calc(100svh - 185px))}
+  .station:has(#crossing:not([hidden])) .chart{height:max(125px,calc(100svh - 232px))}
+}
+@media(max-height:560px) and (min-width:600px){
+  .desk .transmission .label,.desk #phase-line{display:none}
+  .desk .transmission p{font-size:11px;line-height:1.14;margin:0}
+}
+
+@media(min-width:701px) and (min-height:561px){.station:has(#crossing:not([hidden])) .chart{height:clamp(240px,calc(100svh - 395px),490px)}}
+@media(max-width:360px){.station:has(#crossing:not([hidden])) footer{display:none}}
