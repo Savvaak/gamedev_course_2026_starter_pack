@@ -59,13 +59,30 @@ function geo(w:number,h:number){
     docks:[[w*.175,h*.26],[w*.825,h*.26]] as P[], bends:[[w*.31,h*.47],[w*.69,h*.47]] as P[]};
 }
 function curve(a:P,b:P,d:P,t:number):P{const u=1-t;return [u*u*a[0]+2*t*u*b[0]+t*t*d[0],u*u*a[1]+2*t*u*b[1]+t*t*d[1]]}
-function place(boat:Boat,w:number,h:number,p=boat.progress):P{
-  const g=geo(w,h);if(p<=FORK)return [g.entry[0],lerp(g.entry[1],g.fork[1],p/FORK)];
+type Vessel = Pick<Boat,'dock'|'path'|'progress'> & Partial<Boat>;
+function place(boat:Vessel,w:number,h:number,p=boat.progress):P{
+  const g=geo(w,h);if(p<=FORK){
+    const entry:P=boat.approach===1?[w*.80,h*.83]:g.entry;
+    const bend:P=boat.approach===1?[w*.73,h*.57]:[g.entry[0],lerp(g.entry[1],g.fork[1],.5)];
+    return curve(entry,bend,g.fork,p/FORK);
+  }
   const dock=boat.path??0;return curve(g.fork,g.bends[dock],g.docks[dock],Math.min(1,(p-FORK)/(1-FORK)));
 }
 function lanes(c:G,h:Harbor,w:number,ht:number):void {
   const g=geo(w,ht);const compact=w<550;
   path(c,[g.entry,g.fork],undefined,'#061f2977',7);c.setLineDash([4,7]);path(c,[g.entry,g.fork],undefined,'#aacdc1',2);c.setLineDash([]);
+  if(h.phase>=1){ c.setLineDash([4,7]);c.beginPath();c.moveTo(w*.8,ht*.83);c.quadraticCurveTo(w*.73,ht*.57,...g.fork);c.strokeStyle='#afbeb4';c.lineWidth=2;c.stroke();c.setLineDash([]);print(c,'ВХОД  Б',w*.81,ht*.83+15,'#b5c0b2',9) }
+  if(h.phase>=2) {
+    const crossing=h.boats.find(b=>b.crossing&&b.path===null&&(!b.yielded||b.hold>0));
+    c.setLineDash([2,7]);path(c,[[w*.23,ht*.56],[w*.75,ht*.42]],undefined,crossing?'#f1ba82':'#8b9e94',1);c.setLineDash([]);
+    if(crossing){
+      const p=crossing.yielded?.50+(1-crossing.hold/2.8)*.47:.11+.38*Math.min(1,crossing.progress/FORK);
+      const x=lerp(w*.23,w*.75,p),y=lerp(ht*.56,ht*.42,p);
+      c.save();c.translate(x,y);c.rotate(-.16);path(c,[[-9,-4],[4,-4],[10,0],[4,4],[-9,4]],'#f2b276','#483327',1);
+      c.fillStyle='#513d33';c.fillRect(-5,-2,6,4);c.restore();
+      print(c,'БУКСИР',x,y-10,'#ffc08b',8,'center',true);
+    }
+  }
   for(const i of [0,1] as Dock[]){
     const selected=h.route===i;const [x,y]=g.docks[i];const [bx,by]=g.bends[i];c.beginPath();c.moveTo(...g.fork);c.quadraticCurveTo(bx,by,x,y);
     c.strokeStyle=selected?COLORS[i]:'#76918a';c.lineWidth=selected?3:1.5;c.setLineDash(selected?[]:[3,7]);c.stroke();c.setLineDash([]);
@@ -78,7 +95,7 @@ function lanes(c:G,h:Harbor,w:number,ht:number):void {
   print(c,'БУЙ 04',x+17,y+19,'#c5ceb4',9,'left');
   print(c,'ВХОД  A',g.entry[0],g.entry[1]+15,'#adc6b9',9);
 }
-function vessel(c:G,b:Boat,w:number,h:number):void {
+function vessel(c:G,b:Vessel,w:number,h:number):void {
   const a=place(b,w,h), next=place(b,w,h,Math.min(.9999,b.progress+.002));
   const ang=Math.atan2(next[1]-a[1],next[0]-a[0])+Math.PI/2;
   c.save();c.translate(...a);c.rotate(ang);const f=w<550?.85:1;c.scale(f,f);
@@ -87,6 +104,8 @@ function vessel(c:G,b:Boat,w:number,h:number):void {
   c.fillStyle='#3c5c57';c.fillRect(-4,-4,8,10);c.fillStyle=COLORS[b.dock];c.fillRect(-4,-6,8,2);c.fillStyle='#bc774d';c.fillRect(-2,1,4,4);c.restore();
   const s=compactOffset(w),x=a[0]+s,y=a[1]-9;circle(c,x,y,10,'#102c32');circle(c,x,y,10,COLORS[b.dock],true);
   print(c,b.dock===0?'▲':'◆',x,y+4,COLORS[b.dock],13,'center',true);
+  if(b.crossing&&!b.yielded&&b.path===null){c.fillStyle='#ffbe82';c.fillRect(a[0]-30,a[1]-22,16,14);print(c,'!',a[0]-22,a[1]-11,'#402618',11,'center',true)}
+  if(b.hold&&b.hold>0)print(c,'ОЖИДАНИЕ',a[0],a[1]+25,'#fbd3a7',9);
 }
 function compactOffset(w:number):number{return w<550?17:21}
 export function drawChart(c:G,h:Harbor):void{
