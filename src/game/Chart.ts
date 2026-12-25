@@ -1,5 +1,6 @@
 import { FORK, YIELD_TIME, type Boat, type Dock, type Harbor } from './Harbor';
 import type { MapTheme } from './economy';
+import { drawShipSkin, type ShipSkin } from './skins';
 type P = [number,number];
 type G = CanvasRenderingContext2D;
 export const COLORS = ['#88e7c2','#ffc08b'];
@@ -153,17 +154,21 @@ function lanes(c:G,h:Harbor,w:number,ht:number):void{
     print(c,'БУЙ '+LANE_NAMES[lane],x+(lane===0?-15:15),y+20,ring,compact?9:11,lane===0?'right':'left',true);
   }
 }
-function vessel(c:G,b:Vessel,w:number,h:number):void{
+function vessel(c:G,b:Vessel,w:number,h:number,skin:ShipSkin):void{
   const a=place(b,w,h),next=place(b,w,h,Math.min(.9999,b.progress+.002));
   const ang=Math.atan2(next[1]-a[1],next[0]-a[0])+Math.PI/2;
   const marking=b.requestPending?'#ffe1a1':COLORS[b.dock];
   c.save();c.translate(...a);c.rotate(ang);const f=w<550?.9:1.12;c.scale(f,f);
   path(c,[[-5,10],[-7,15],[-8,20]],undefined,'#aecfc18a',1.5);
   path(c,[[5,10],[7,15],[8,20]],undefined,'#aecfc18a',1.5);
-  path(c,[[0,-15],[5,-11],[8,-3],[7,12],[-7,12],[-8,-3],[-5,-11]],b.conflict?'#ad9b91':'#f0dec0','#0c2b32',1.5);
-  c.fillStyle='#3c5c57';c.fillRect(-4,-4,8,10);c.fillStyle=marking;c.fillRect(-4,-6,8,2);
-  if(b.express){path(c,[[-3,-2],[0,-5],[3,-2],[0,-.5]],'#ffe49a');path(c,[[-3,12],[-3,25]],undefined,'#ffe0a6',1.4);path(c,[[3,12],[3,25]],undefined,'#ffe0a6',1.4);}
-  c.fillStyle='#bc774d';c.fillRect(-2,1,4,4);c.restore();
+  drawShipSkin(c,skin,marking,!!b.conflict);
+  // The express badge and bonus wake are gameplay signals, not part of a skin.
+  if(b.express){
+    path(c,[[-3,-2],[0,-5],[3,-2],[0,-.5]],'#ffe49a','#102c32',.65);
+    path(c,[[-3,12],[-3,25]],undefined,'#ffe0a6',1.4);
+    path(c,[[3,12],[3,25]],undefined,'#ffe0a6',1.4);
+  }
+  c.restore();
 
   const lane=b.approach??0,side=lane===0?-1:1,x=a[0]+side*(w<550?25:30),y=a[1]-14;
   const label=LANE_NAMES[lane]+' '+(b.requestPending?'?':b.dock===0?'▲':'◆');
@@ -182,7 +187,7 @@ function vessel(c:G,b:Vessel,w:number,h:number):void{
   }
   if(b.hold&&b.hold>0)print(c,'ОЖИДАНИЕ',a[0],a[1]+24,'#fbd3a7',9,'center',true);
 }
-export function drawChart(c:G,h:Harbor,theme:MapTheme='night'):void{
+export function drawChart(c:G,h:Harbor,theme:MapTheme='night',skin:ShipSkin='classic'):void{
   const w=c.canvas.width,ht=c.canvas.height,key=[w,ht,h.phase,theme].join(':');
   if(!cache||signature!==key){
     cache=document.createElement('canvas');cache.width=w;cache.height=ht;
@@ -190,8 +195,8 @@ export function drawChart(c:G,h:Harbor,theme:MapTheme='night'):void{
   }
   c.drawImage(cache,0,0);lanes(c,h,w,ht);
   if(h.status==='ready'){
-    vessel(c,{id:0,dock:1,path:1,progress:.76,approach:0},w,ht);
-    vessel(c,{id:0,dock:1,path:null,progress:.10,approach:0},w,ht);
+    vessel(c,{id:0,dock:1,path:1,progress:.76,approach:0},w,ht,skin);
+    vessel(c,{id:0,dock:1,path:null,progress:.10,approach:0},w,ht,skin);
   }
-  for(const boat of h.boats)vessel(c,boat,w,ht);
+  for(const boat of h.boats)vessel(c,boat,w,ht,skin);
 }

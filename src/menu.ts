@@ -1,8 +1,10 @@
 import './menu.css';
 import { economy, THEMES, type MapTheme } from './game/economy';
+import { SKINS, skinPreviewSvg, type ShipSkin } from './game/skins';
 
 type Mode = 'normal' | 'training';
 type Page = 'home' | 'shop' | 'rules' | 'journal';
+type ShopPage = 'skins' | 'themes' | 'supplies';
 type Options = { onPlay: (mode: Mode) => void; onResume?: () => void };
 const fmt = (n: number) => new Intl.NumberFormat('ru-RU').format(n);
 const titles: Record<Page,string> = { home: 'Терминал', shop: 'Магазин', rules: 'Инструктаж', journal: 'Журнал смен' };
@@ -17,12 +19,13 @@ export function createMenu(options: Options) {
     <header class="hq-header"><a href="#" class="hq-brand" data-page="home">${emblem}<span><small>ПОРТОВАЯ СЛУЖБА / VVO</small><b>Последний паром</b></span></a><div class="hq-bank"><span class="hq-wallet-symbol" aria-hidden="true">◈</span><span><small>КРЕДИТЫ</small><b id="menu-balance">0</b></span></div></header>
     <div class="hq-body"><nav class="hq-nav" aria-label="Разделы меню">${tabs.map((t,i)=>`<button class="hq-tab" data-page="${t}"><span class="hq-index">0${i+1}</span>${titles[t]}</button>`).join('')}</nav>
     <main class="hq-content" id="menu-content" aria-label="Раздел меню"></main></div>
-    <footer class="hq-footer"><span><i></i> ДИСПЕТЧЕРСКАЯ ГОТОВА</span><span>43° 06′ N &nbsp; / &nbsp; 131° 52′ E</span><span>V1.2 · ЛОКАЛЬНЫЙ ПРОФИЛЬ</span></footer>
+    <footer class="hq-footer"><span><i></i> ДИСПЕТЧЕРСКАЯ ГОТОВА</span><span>43° 06′ N &nbsp; / &nbsp; 131° 52′ E</span><span>V1.3 · ЛОКАЛЬНЫЙ ПРОФИЛЬ</span></footer>
   </div>`;
   document.body.appendChild(root);
   const content = root.querySelector<HTMLElement>('#menu-content')!;
   const station = document.querySelector<HTMLElement>('.station');
   let current: Page = 'home';
+  let shopPage: ShopPage = 'skins';
   let notice = '';
 
   const home = () => `<article class="hq-home">
@@ -31,17 +34,30 @@ export function createMenu(options: Options) {
       <p>Управляй буями и разводи рейсы между причалами. От каждого твоего решения зависит ночная переправа Владивостока.</p>
       <div class="hq-cta"><button id="menu-play" class="hq-primary" data-mode="normal"><span>Начать смену<small>Основной режим · кредиты и рекорд</small></span><span aria-hidden="true">›</span></button><button id="menu-training" class="hq-secondary" data-mode="training"><span>Тренировка<small>15 рейсов · пробный бюджет 1800</small></span><span aria-hidden="true">›</span></button></div>
     </div><div class="hq-visual">${chart}<div class="hq-vintage"><span>АКВАТОРИЯ № 03</span><span><i></i> СВЯЗЬ УСТОЙЧИВА</span></div><div class="hq-caption">КАРТА ПОРТА <span>УСЛОВНАЯ СХЕМА</span></div></div></article>
-    <section class="hq-summary" aria-label="Личная статистика"><div><small>РЕКОРД</small><b>${fmt(economy.best)}</b><span>очков за смену</span></div><div><small>СМЕНЫ</small><b>${fmt(economy.shifts)}</b><span>завершено на устройстве</span></div><div><small>ТЕМА КАРТЫ</small><b class="hq-theme-label">${THEMES[economy.theme].title}</b><button class="hq-inline" data-page="shop">В магазин ›</button></div></section>`;
+    <section class="hq-summary" aria-label="Личная статистика"><div><small>РЕКОРД</small><b>${fmt(economy.best)}</b><span>очков за смену</span></div><div><small>СМЕНЫ</small><b>${fmt(economy.shifts)}</b><span>завершено на устройстве</span></div><div><small>ТВОЙ ПАРОМ</small><b class="hq-theme-label">${SKINS[economy.skin].title}</b><button class="hq-inline" data-page="shop">Коллекция скинов ›</button></div></section>`;
 
-  const shop = () => `<header class="hq-section-title"><small class="hq-kicker">02 / СНАБЖЕНИЕ</small><h2>Магазин порта</h2><p>В основной смене очки за доставки сразу начисляются в кредиты 1:1. Трать их на оснащение во время смены или на постоянные темы карты. Счёт и рекорд тратами не уменьшаются.</p></header>
-    <h3 class="hq-subtitle">Оформление акватории <span>ОСТАЁТСЯ НАВСЕГДА</span></h3>
+  const shopTabs: Record<ShopPage,string> = { skins: 'Скины паромов', themes: 'Карты', supplies: 'Снабжение' };
+  const skins = () => `<div class="hq-collection-head"><div><small class="hq-kicker">СУДОВЕРФЬ / 01</small><h3>Коллекция паромов</h3><p>Выбирай оформление для своего флота. Скин применяется ко всем паромам, но не меняет скорость, счёт и правила.</p></div><div class="hq-collection-count"><b id="skin-count">${Object.keys(SKINS).filter(id=>economy.ownsSkin(id as ShipSkin)).length} / ${Object.keys(SKINS).length}</b><small>В КОЛЛЕКЦИИ</small></div></div>
+    <div class="hq-skin-grid">${(Object.keys(SKINS) as ShipSkin[]).map(id => {
+      const item=SKINS[id], owned=economy.ownsSkin(id), selected=economy.skin===id, short=Math.max(0,item.cost-economy.balance);
+      return `<article class="hq-item hq-skin-card${selected?' hq-skin-selected':''}" data-skin-card="${id}"><div class="hq-ship-preview"><div class="hq-ship-water" aria-hidden="true">${skinPreviewSvg(id)}</div><span class="hq-ship-tag">${selected?'ВЫБРАН':owned?'В КОЛЛЕКЦИИ':'НА СУДОВЕРФИ'}</span></div>
+        <div class="hq-ship-details"><h4>${item.title}</h4><p>${item.description}</p><div class="hq-skin-state" tabindex="-1" id="skin-state-${id}">${selected?'Установлен':owned?'Куплен · выбор бесплатный':short?`Не хватает ◈ ${fmt(short)}`:'Доступно к покупке'}</div><button class="hq-shop-btn" data-skin="${id}" ${selected?'disabled':''} aria-label="${selected?'Выбранный скин':owned?'Применить скин':'Купить скин'}: ${item.title}${!selected&&!owned?', '+fmt(item.cost)+' кредитов':''}">${selected?'Выбран':owned?'Применить':`Купить · ◈ ${fmt(item.cost)}`}</button></div></article>`;
+    }).join('')}</div>`;
+
+  const themeShop = () => `<h3 class="hq-subtitle">Оформление акватории <span>ОСТАЁТСЯ НАВСЕГДА</span></h3>
     <div class="hq-shop-grid">${(Object.keys(THEMES) as MapTheme[]).map(id => {
       const item = THEMES[id], owned=economy.owns(id), selected=economy.theme===id;
       return `<article class="hq-item"><div class="hq-sample sample-${id}"><div class="hq-sample-shape" aria-hidden="true"><i></i><i></i><i></i></div><small>${selected?'АКТИВНА':id==='night'?'БАЗОВАЯ':'ОФОРМЛЕНИЕ'}</small></div><h4>${item.title}</h4><p>${item.description}</p><button class="hq-shop-btn" data-theme="${id}" ${selected ? 'disabled' : ''}>${selected?'Выбрана':owned?'Применить':`Купить · ◈ ${fmt(item.cost)}`}</button></article>`;
-    }).join('')}</div><p class="hq-notice" id="menu-shop-note" role="status">${notice || 'Темы меняют цвета карты, но не правила игры.'}</p>
-    <h3 class="hq-subtitle">Тактическое оснащение <span>ПОКУПАЕТСЯ В СМЕНЕ</span></h3>
+    }).join('')}</div>`;
+
+  const supplyShop = () => `<h3 class="hq-subtitle">Тактическое оснащение <span>ПОКУПАЕТСЯ В СМЕНЕ</span></h3>
     <div class="hq-equipment"><div><span>✚</span><b>Ремонт</b><small>+1 запас ошибки при нехватке жизни · до 2 за смену</small><strong>◈ 850</strong></div><div><span>◴</span><b>Замедление</b><small>60% скорости, 8 с · до 3 за смену</small><strong>◈ 600</strong></div><div><span>◇</span><b>Страховка</b><small>1 следующий промах без потери жизни · до 2 за смену</small><strong>◈ 900</strong></div></div>
     <button class="hq-secondary hq-move" data-mode="normal">Начать смену и использовать оснащение <span aria-hidden="true">›</span></button>`;
+
+  const shop = () => `<header class="hq-section-title"><small class="hq-kicker">02 / СНАБЖЕНИЕ</small><h2>Магазин порта</h2><p>За каждое очко основной смены получаешь 1 кредит. Коллекция паромов и темы карты остаются с тобой; тактическое оснащение действует только во время смены.</p></header>
+    <nav class="hq-store-nav" aria-label="Категории магазина">${(Object.keys(shopTabs) as ShopPage[]).map(id=>`<button class="hq-store-tab" data-shop="${id}" aria-pressed="${shopPage===id}">${shopTabs[id]}</button>`).join('')}</nav>
+    <p class="hq-notice" id="menu-shop-note" role="status" aria-live="polite">${notice || (shopPage==='skins'?'Купленные скины можно менять бесплатно.':shopPage==='themes'?'Темы меняют цвета карты, но не правила игры.':'Покупки не уменьшают счёт или рекорд.')}</p>
+    ${({ skins, themes:themeShop, supplies:supplyShop })[shopPage]()}`;
 
   const rules = () => `<header class="hq-section-title"><small class="hq-kicker">03 / ДОПУСК К ВАХТЕ</small><h2>Инструктаж</h2><p>Каждый паром имеет знак назначения. Выставь нужный путь до буя. После буя выбранный маршрут закрепляется.</p></header>
     <div class="hq-rule-stages"><article><span>01</span><div><h3>Разгон</h3><p>Переключай вход А. ▲ Русский и ◆ Золотой. Не жди первого промаха: первый рейс уже требует решения.</p></div></article><article><span>02</span><div><h3>Два входа</h3><p>Откроется Б и собственный набор кнопок. Следи сразу за двумя независимыми заявками. Экспресс идёт быстрее и стоит на 60 очков больше.</p></div></article><article><span>03</span><div><h3>Час пик</h3><p>Скорость растёт, появляются буксиры и скрытые заявки: дождись, пока знак назначения сменит «?», затем выбери маршрут. При предупреждении уступи дорогу до буя.</p></div></article></div>
@@ -55,14 +71,15 @@ export function createMenu(options: Options) {
       <h3 class="hq-subtitle">Последняя смена</h3>${last? `<div class="hq-last"><div class="hq-last-state"><b>${last.won?'СМЕНА ЗАВЕРШЕНА':'СМЕНА ПРЕРВАНА'}</b><small>${Math.floor(last.elapsed/60)}:${String(last.elapsed%60).padStart(2,'0')}</small></div><dl><div><dt>Доставлено</dt><dd>${fmt(last.delivered)}</dd></div><div><dt>Ошибки</dt><dd>${fmt(last.mistakes)}</dd></div><div><dt>Очки</dt><dd>${fmt(last.score)}</dd></div></dl></div>`:'<div class="hq-empty"><b>Первый отчёт ещё впереди</b><p>Заверши основную смену — её результат появится здесь.</p></div>'}
       <button class="hq-primary hq-move" data-mode="normal">Начать новую смену <span aria-hidden="true">›</span></button>`;
   };
-  function refresh(): void {
+  function refresh(resetScroll=true): void {
+    const previousScroll = root.scrollTop;
     root.querySelector<HTMLElement>('#menu-balance')!.textContent = fmt(economy.balance);
     for (const tab of root.querySelectorAll<HTMLButtonElement>('.hq-tab')) {
       const on = tab.dataset.page === current;
       tab.setAttribute('aria-current', on ? 'page' : 'false');
     }
     content.innerHTML = ({ home, shop, rules, journal }[current])();
-    root.scrollTop = 0;
+    root.scrollTop = resetScroll ? 0 : previousScroll;
   }
   function showHome(): void {
     current = 'home'; notice = '';
@@ -75,11 +92,19 @@ export function createMenu(options: Options) {
     if (station) station.inert = false;
   }
   root.addEventListener('click', e => {
-    const target = (e.target as Element).closest<HTMLElement>('[data-page],[data-mode],[data-theme]');
+    const target = (e.target as Element).closest<HTMLElement>('[data-page],[data-mode],[data-theme],[data-shop],[data-skin]');
     if (!target) return;
     e.preventDefault();
     const page = target.dataset.page as Page | undefined;
-    if (page && tabs.includes(page)) { current=page; notice=''; refresh(); return; }
+    if (page && tabs.includes(page)) { current=page; notice=''; if(page==='shop') shopPage='skins'; refresh(); return; }
+    const section=target.dataset.shop as ShopPage | undefined;
+    if(section && Object.hasOwn(shopTabs,section)) {shopPage=section;notice='';refresh(false);root.querySelector<HTMLButtonElement>(`[data-shop="${section}"]`)?.focus({preventScroll:true});return;}
+    const sku=target.dataset.skin as ShipSkin | undefined;
+    if(sku && Object.hasOwn(SKINS,sku)) {
+      if(economy.ownsSkin(sku) || economy.buySkin(sku)) {economy.selectSkin(sku);notice=`«${SKINS[sku].title}» выбран и сохранён.`;}
+      else notice=`Не хватает ${fmt(SKINS[sku].cost-economy.balance)} кредитов. Заработай их в смене.`;
+      refresh(false);const button=root.querySelector<HTMLButtonElement>(`[data-skin="${sku}"]`);if(button?.disabled)root.querySelector<HTMLElement>(`#skin-state-${sku}`)?.focus({preventScroll:true});else button?.focus({preventScroll:true});return;
+    }
     const mode = target.dataset.mode;
     if (mode === 'normal' || mode === 'training') { hide(); options.onPlay(mode); return; }
     const theme = target.dataset.theme as MapTheme | undefined;
@@ -87,7 +112,7 @@ export function createMenu(options: Options) {
       if (economy.owns(theme) || economy.buyTheme(theme)) {
         economy.selectTheme(theme); notice = `«${THEMES[theme].title}» активна. Тема сохранена на этом устройстве.`;
       } else notice = `Не хватает ${fmt(THEMES[theme].cost-economy.balance)} кредитов. Заработай их в смене.`;
-      refresh(); root.querySelector<HTMLButtonElement>(`[data-theme="${theme}"]`)?.focus({preventScroll:true});
+      refresh(false); root.querySelector<HTMLButtonElement>(`[data-theme="${theme}"]`)?.focus({preventScroll:true});
     }
   });
   root.addEventListener('keydown',e=> {

@@ -138,3 +138,49 @@
   .hq-frame{padding-top:14px;padding-bottom:10px}.hq-header{padding-bottom:10px}.hq-body{padding-top:17px;padding-bottom:15px}.hq-intro h1{font-size:48px}.hq-visual{max-width:400px}.hq-summary{margin-top:17px;}
 }
 @media (prefers-reduced-motion: reduce) { .hq *{scroll-behavior:auto!important;animation:none!important;transition:none!important;} }
+
+/* Permanent collection. Shop tabs keep the six previews one tap away from the menu. */
+.hq-store-nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; border:1px solid var(--hq-edge); border-radius:5px; background:#122b32; padding:5px; }
+.hq-store-tab { border:1px solid transparent; border-radius:4px; background:transparent; text-align:center!important; color:#bfd0ca!important; font-weight:750; min-height:43px!important; padding:8px 4px; font-size:13px!important; }
+.hq-store-tab[aria-pressed="true"] { background:#315259; border-color:#71ab9c; color:#e7f7ef!important; }
+.hq-store-tab:hover { background:#28474c; }
+.hq-collection-head { display:flex; justify-content:space-between; align-items:center; gap:13px; margin:14px 0; }
+.hq-collection-head .hq-kicker { margin-bottom:5px!important; }
+.hq-collection-head h3 { font-size:clamp(20px,3vw,26px); margin-bottom:4px; }
+.hq-collection-head p { color:#b7c9c3; font-size:13px; max-width:57ch; }
+.hq-collection-count { flex:none; border:1px solid var(--hq-edge); border-radius:5px; padding:8px 11px; text-align:center; min-width:96px; background:#122e34; }
+.hq-collection-count b { display:block; color:#a5e4ca; font:800 20px/1.4 ui-monospace,Consolas,monospace; }
+.hq-collection-count small { color:#afc6bc; display:block; font:700 9px/1.3 ui-monospace,Consolas,monospace; }
+.hq-skin-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:11px; }
+.hq-skin-card { padding:10px; overflow:hidden; border-color:#47666b; }
+.hq-skin-card.hq-skin-selected { border-color:#9be2c5; box-shadow:inset 0 0 0 1px #729a87; }
+.hq-ship-preview { position:relative; height:125px; display:grid; place-items:center; background:radial-gradient(ellipse at center,#34565e,#132d36 75%); border:1px solid #56757a; border-radius:4px; overflow:hidden; }
+.hq-ship-preview::before { content:''; position:absolute; inset:0; background:repeating-linear-gradient(0deg,transparent,transparent 19px,#bed6c510 20px),repeating-linear-gradient(90deg,transparent,transparent 19px,#bed6c510 20px); opacity:.8; }
+.hq-ship-preview::after { content:''; position:absolute; left:10%; right:10%; top:15%; bottom:15%; border:1px dashed #a8d3c42b; border-radius:50%; pointer-events:none; }
+.hq-ship-water { position:relative; z-index:1; display:grid; place-items:center; width:100%; height:100%; }
+.hq-ship-water svg { width:100%; max-width:135px; height:116px; display:block; filter:drop-shadow(0 4px 5px #091a2355); }
+.hq-ship-tag { position:absolute; z-index:2; bottom:5px; left:6px; color:#e2efdf; font:700 8px/1.2 ui-monospace,monospace; letter-spacing:.05em; background:#132d36d9; padding:4px 6px; border-radius:2px; border:1px solid #58777b; }
+.hq-skin-card.hq-skin-selected .hq-ship-tag { color:#b7f3d4; border-color:#9adfbe; }
+.hq-ship-details { min-width:0; display:flex; flex-direction:column; flex:1; gap:2px; }
+.hq-ship-details h4 { margin-top:9px; }
+.hq-ship-details p { margin:1px 0 7px; }
+.hq-skin-state { font-size:11px; color:#b7d4c9; line-height:1.4; margin:0 0 5px; min-height:16px; }
+.hq-skin-selected .hq-skin-state { color:#aff1ce; }
+.hq-skin-state:focus-visible { outline:2px solid #f3c18b; outline-offset:2px; }
+@media (max-width:760px) and (min-width:631px) { .hq-skin-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:630px) {
+  .hq-collection-head { align-items:flex-start; gap:7px; }
+  .hq-collection-count { min-width:72px; padding:7px; }
+  .hq-collection-count b { font-size:16px; }.hq-collection-count small { font-size:7px; }
+  .hq-collection-head p { font-size:11px; }
+  .hq-skin-grid { grid-template-columns:1fr; gap:8px; }
+  .hq-skin-card { grid-template-columns:100px minmax(0,1fr); padding:9px; gap:9px; }
+  .hq-ship-preview { height:auto; min-height:115px; }
+  .hq-ship-water svg { max-width:93px; height:109px; }
+  .hq-ship-details h4 { margin-top:0; font-size:15px; }
+  .hq-ship-details p { font-size:11px; line-height:1.35; }
+  .hq-ship-details .hq-shop-btn { grid-column:auto; }
+  .hq-ship-tag { font-size:7px; padding:3px 4px; }
+  .hq-skin-state { font-size:10px; }
+  .hq-store-tab { min-height:44px!important; font-size:12px!important; }
+}

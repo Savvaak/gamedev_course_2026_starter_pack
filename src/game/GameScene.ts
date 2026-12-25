@@ -289,7 +289,7 @@ export class GameScene extends Phaser.Scene {
         h.mode==='normal'?'Начать новую смену':'Повторить тренировку');
     }
   }
-  private redraw():void {drawChart(this.chart.context,this.harbor,economy.theme);this.chart.refresh();}
+  private redraw():void {drawChart(this.chart.context,this.harbor,economy.theme,economy.skin);this.chart.refresh();}
   update(_time:number,delta:number):void {
     if(!this.chart||this.harbor.status!=='active')return;
     const before=this.harbor.score,events=this.harbor.step(Math.min(delta/1000,.10));

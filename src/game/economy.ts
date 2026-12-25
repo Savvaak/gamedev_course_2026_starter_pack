@@ -1,4 +1,5 @@
 // Local profile, shared by the harbour and the menu. No account or network.
+import { SKINS, type ShipSkin } from "./skins.ts";
 export type MapTheme = 'night' | 'sunset' | 'radar';
 export type ShiftSummary = { delivered: number; mistakes: number; won: boolean; elapsed: number; score: number };
 export const THEMES = {
@@ -7,13 +8,14 @@ export const THEMES = {
   radar: { title: 'Радар', cost: 3600, description: 'Тёмное поле, светящиеся зелёные линии и приборная сетка.' },
 } as const;
 export const ECONOMY_KEY = 'vvo-ferry.profile.v1';
-type Profile = { balance: number; best: number; owned: MapTheme[]; theme: MapTheme; shifts: number; wins: number; last: ShiftSummary | null };
+type Profile = { balance: number; best: number; owned: MapTheme[]; theme: MapTheme; ownedSkins: ShipSkin[]; skin: ShipSkin; shifts: number; wins: number; last: ShiftSummary | null };
 type StorageLike = Pick<Storage, 'getItem' | 'setItem'>;
 const MAX = 999999999;
 const validAmount = (n: unknown): n is number => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 && n <= MAX;
 const amount = (n: unknown) => validAmount(n) ? n : 0;
 const isTheme = (id: unknown): id is MapTheme => id === 'night' || id === 'sunset' || id === 'radar';
-const defaultProfile = (): Profile => ({ balance: 0, best: 0, owned: ['night'], theme: 'night', shifts: 0, wins: 0, last: null });
+const isSkin = (id: unknown): id is ShipSkin => typeof id === 'string' && Object.hasOwn(SKINS,id);
+const defaultProfile = (): Profile => ({ balance: 0, best: 0, owned: ['night'], theme: 'night', ownedSkins: ['classic'], skin: 'classic', shifts: 0, wins: 0, last: null });
 const cleanLast = (value: unknown): ShiftSummary | null => {
   if (!value || typeof value !== 'object') return null;
   const a = value as Partial<ShiftSummary>;
@@ -32,6 +34,10 @@ export function createEconomy(storage?: StorageLike) {
       p.owned = [...new Set<MapTheme>(['night', ...owned])];
       p.balance = amount(saved.balance); p.best = amount(saved.best);
       p.theme = isTheme(saved.theme) && p.owned.includes(saved.theme) ? saved.theme : 'night';
+      // v1.2 profiles have neither field; add the free skin without resetting anything.
+      const ownedSkins = Array.isArray(saved.ownedSkins) ? saved.ownedSkins.filter(isSkin) : [];
+      p.ownedSkins = [...new Set<ShipSkin>(['classic',...ownedSkins])];
+      p.skin = isSkin(saved.skin) && p.ownedSkins.includes(saved.skin) ? saved.skin : 'classic';
       p.shifts = amount(saved.shifts); p.wins = Math.min(p.shifts, amount(saved.wins));
       p.last = cleanLast(saved.last);
     }
@@ -43,10 +49,12 @@ export function createEconomy(storage?: StorageLike) {
     get balance(): number { return p.balance; },
     get best(): number { return p.best; },
     get theme(): MapTheme { return p.theme; },
+    get skin(): ShipSkin { return p.skin; },
     get shifts(): number { return p.shifts; },
     get wins(): number { return p.wins; },
     get last(): ShiftSummary | null { return p.last ? { ...p.last } : null; },
     owns(id: MapTheme): boolean { return p.owned.includes(id); },
+    ownsSkin(id: ShipSkin): boolean { return p.ownedSkins.includes(id); },
     earn(n: number): void {
       if (!validAmount(n) || n === 0) return;
       p.balance = Math.min(MAX, p.balance + n); save();
@@ -78,6 +86,17 @@ export function createEconomy(storage?: StorageLike) {
     selectTheme(id: MapTheme): boolean {
       if (!isTheme(id) || !p.owned.includes(id)) return false;
       p.theme = id; save(); return true;
+    },
+    buySkin(id: ShipSkin): boolean {
+      if (!isSkin(id)) return false;
+      if (p.ownedSkins.includes(id)) return true;
+      const cost = SKINS[id].cost;
+      if (cost > p.balance) return false;
+      p.balance -= cost; p.ownedSkins.push(id); save(); return true;
+    },
+    selectSkin(id: ShipSkin): boolean {
+      if (!isSkin(id) || !p.ownedSkins.includes(id)) return false;
+      p.skin = id; save(); return true;
     },
   };
 }

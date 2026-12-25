@@ -22,7 +22,7 @@ test('start, milestones, completion, replay: eight distinct goals, identifiers p
   assert.deepEqual(a.log.map(r => r.name), ['game_start','first_action','first_delivery',
     'phase_reached','phase_reached','routing_error','shift_completed','game_over','restart','game_start','first_action']);
   assert.deepEqual(a.log.filter(r => r.name === 'phase_reached').map(r => r.phase), [2,3]);
-  assert.equal(GAME_VERSION, '1.2.0');
+  assert.equal(GAME_VERSION, '1.3.0');
   assert.ok(a.log.slice(0,9).every(r => r.attempt_id === 'a1' && r.game_version === GAME_VERSION));
   assert.equal(a.log.at(-1).attempt_id, 'a2');
 });

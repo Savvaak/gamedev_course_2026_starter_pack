@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createEconomy, THEMES, ECONOMY_KEY } from '../src/game/economy.ts';
+import { SKINS, skinPreviewSvg } from '../src/game/skins.ts';
 function memory(initial={}) {
   const m=new Map(Object.entries(initial));
   return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)};
@@ -37,4 +38,51 @@ test('malformed saves and storage denial are safe, invalid theme IDs ignored',()
   assert.equal(damaged.buyTheme('hack'),false);assert.equal(damaged.selectTheme('hack'),false);
   const offline=createEconomy({getItem(){throw Error('blocked')},setItem(){throw Error('blocked')}});
   offline.earn(25);assert.equal(offline.balance,25);assert.ok(offline.spend(20));assert.equal(offline.balance,5);
+});
+
+test('v1.2 profile migration preserves wallet, themes, journal and record while unlocking classic skin',()=>{
+  const older={balance:7777,best:18010,owned:['night','sunset'],theme:'sunset',shifts:7,wins:3,
+    last:{delivered:112,mistakes:2,won:true,elapsed:655,score:18010}};
+  const s=memory({[ECONOMY_KEY]:JSON.stringify(older)}); const e=createEconomy(s);
+  assert.equal(e.balance,older.balance);assert.equal(e.best,older.best);assert.equal(e.theme,older.theme);
+  assert.ok(e.owns('sunset'));assert.equal(e.shifts,7);assert.equal(e.wins,3);assert.deepEqual(e.last,older.last);
+  assert.equal(e.skin,'classic');assert.ok(e.ownsSkin('classic'));assert.ok(!e.ownsSkin('rescue'));
+  assert.ok(e.buySkin('rescue'));assert.ok(e.selectSkin('rescue'));
+  const r=createEconomy(s);assert.equal(r.balance,older.balance-SKINS.rescue.cost);assert.ok(r.ownsSkin('rescue'));
+  assert.equal(r.skin,'rescue');assert.equal(r.best,older.best);assert.equal(r.theme,'sunset');
+  assert.deepEqual(r.last,older.last);assert.equal(r.shifts,7);
+});
+
+test('all skins use shared catalog prices, unlock once, are persisted and free to reselect',()=>{
+  const s=memory(),e=createEconomy(s);
+  assert.equal(e.buySkin('classic'),true);assert.equal(e.balance,0);
+  assert.equal(e.buySkin('rescue'),false);assert.equal(e.selectSkin('rescue'),false);
+  const skins=Object.keys(SKINS);e.earn(skins.reduce((sum,id)=>sum+SKINS[id].cost,0)+650);
+  for(const id of skins){
+    const before=e.balance;assert.ok(e.buySkin(id));assert.equal(e.balance,before-SKINS[id].cost);
+    assert.ok(e.buySkin(id));assert.equal(e.balance,before-SKINS[id].cost);
+    assert.ok(e.selectSkin(id));assert.equal(e.skin,id);assert.equal(createEconomy(s).skin,id);
+  }
+  const r=createEconomy(s);assert.equal(r.balance,650);
+  assert.ok(skins.every(id=>r.ownsSkin(id)));assert.ok(r.selectSkin('classic'));assert.equal(r.balance,650);
+  assert.equal(r.buySkin('invalid'),false);assert.equal(r.buySkin('__proto__'),false);assert.equal(r.balance,650);
+  assert.ok(r.spend(600));assert.equal(r.balance,50);assert.equal(r.buyTheme('radar'),false);
+});
+
+test('corrupt or unowned saved skin falls back to classic, valid old fields survive',()=>{
+  const s=memory({[ECONOMY_KEY]:JSON.stringify({balance:1000,owned:['night','radar'],theme:'radar',
+    ownedSkins:['__proto__','neon','neon','wrong'],skin:'imperial',best:99,shifts:1,wins:1})});
+  const e=createEconomy(s);
+  assert.equal(e.skin,'classic');assert.ok(e.ownsSkin('neon'));assert.ok(!e.ownsSkin('imperial'));assert.equal(e.balance,1000);
+  assert.equal(e.theme,'radar');assert.equal(e.best,99);
+  assert.ok(e.selectSkin('neon'));const r=createEconomy(s);assert.equal(r.skin,'neon');assert.equal(r.balance,1000);
+  assert.deepEqual(JSON.parse(s.getItem(ECONOMY_KEY)).ownedSkins,['classic','neon']);
+});
+
+
+test('each catalog entry has a distinct vector preview and non-empty descriptive metadata',()=>{
+  const skins=Object.keys(SKINS);assert.equal(skins.length,6);
+  const pictures=skins.map(id=>skinPreviewSvg(id));assert.equal(new Set(pictures).size,6);
+  assert.ok(pictures.every(s=>s.startsWith('<svg')&&s.includes('viewBox')));
+  assert.ok(skins.every(id=>SKINS[id].title&&SKINS[id].description));
 });
