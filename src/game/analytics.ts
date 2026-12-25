@@ -2,17 +2,17 @@
 type Value = string | number | boolean;
 type Params = Record<string, Value>;
 type Send = (goal: string, parameters: Params) => void;
-export const GAME_VERSION = '1.3.0';
+export const GAME_VERSION = '1.4.0';
 
 const goals = new Set(['first_action', 'first_delivery', 'phase_2_reached',
-  'phase_3_reached', 'routing_error', 'shift_completed', 'game_over', 'restart']);
+  'phase_3_reached', 'phase_4_reached', 'routing_error', 'shift_completed', 'game_over', 'restart']);
 
 function safeParams(input: Params): Params {
   const out: Params = {};
   for (const key of ['phase', 'delivered', 'mistakes', 'elapsed_s', 'score']) {
     const n = input[key];
     if (typeof n === 'number' && Number.isFinite(n) && n >= 0 &&
-        (key !== 'phase' || (n >= 1 && n <= 3))) out[key] = Math.min(10000000, Math.floor(n));
+        (key !== 'phase' || (n >= 1 && n <= 4))) out[key] = Math.min(10000000, Math.floor(n));
   }
   if (input.input === 'keyboard' || input.input === 'pointer') out.input = input.input;
   if (input.reason === 'wrong_dock' || input.reason === 'crossing') out.reason = input.reason;
@@ -41,8 +41,8 @@ export function createAnalytics(send: Send, newId: () => string) {
     if (sent.has(key)) return;
     sent.add(key);
     if (name === 'game_over' || name === 'restart') closed = true;
-    if (name === 'phase_2_reached' || name === 'phase_3_reached') {
-      emit('phase_reached', { ...clean, phase: name === 'phase_2_reached' ? 2 : 3 });
+    if (name === 'phase_2_reached' || name === 'phase_3_reached' || name === 'phase_4_reached') {
+      emit('phase_reached', { ...clean, phase: name === 'phase_2_reached' ? 2 : name === 'phase_3_reached' ? 3 : 4 });
     } else emit(name, clean);
   }
   return { startAttempt, track };

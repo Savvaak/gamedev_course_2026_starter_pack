@@ -139,3 +139,104 @@
   .supply-item button{width:100%;min-height:44px}.supply-header{margin-bottom:7px}.supply-header h2{font-size:24px}
   .supply-hint{padding:6px 0}.overlay .card{max-height:calc(100svh - 16px)}
 }
+
+/* Four-stage control station: preserve map height while all three gates
+   and the priority/supply controls remain reachable without scrolling. */
+.lane-panel.lane-third{--lane:#765884}
+.lane-third .lane-badge{border-radius:0 5px 0 5px}
+.lane-readout[data-special=surge] b{color:#a34225;font-weight:900}
+.lane-readout[data-special=surge] span{color:#9e4329;font-weight:800}
+.lane-readout[data-special=surge] .lane-badge{background:#9a4d33;box-shadow:0 0 0 2px #db9a6d}
+.toast[data-kind=surge]{color:#ffe0c3;background:#4b2d26ed;border-color:#ffc29f}
+.rush-status{display:inline-block;flex:none;padding:4px 7px;color:#4d3522;background:#f3d8a1;border:1px solid #a37b43;border-radius:3px;font:800 10px/1.25 ui-monospace,Consolas,monospace;letter-spacing:.04em;white-space:nowrap}
+.rush-status[data-state=active]{background:#f1a583;border-color:#9d4f32;color:#492516}
+.station[data-rush=warning] .chart{border-color:#e2c17a}
+.station[data-rush=active] .chart{border-color:#ea9e7b;box-shadow:inset 0 0 0 2px #ea9e7b}
+
+/* Fit the active viewport exactly. Header and controls have natural heights;
+   the map takes the rest, so briefings and new gates cannot force it off-screen. */
+.station[data-phase]{height:100svh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;min-height:0}
+.station[data-phase] .chart{height:auto!important;min-height:0!important;min-width:0}
+.station[data-phase] .desk{min-width:0}
+.station[data-phase] .transmission{min-width:0}
+.station[data-phase] .transmission p{overflow-wrap:anywhere}
+.station[data-phase] .route{min-width:0}
+.station[data-phase] footer{align-self:end}
+
+/* With three lines, arrange the radio briefing + rush badge above three
+   equally-sized gate cards; on narrow touchscreens use a compact horizontal row per gate. */
+.station[data-phase="4"]:has(#lane-c:not([hidden])) .desk{grid-template-columns:minmax(0,1fr);gap:7px;padding:10px 14px;border-bottom-width:3px}
+.station[data-phase="4"]:has(#lane-c:not([hidden])) .transmission{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 8px}
+.station[data-phase="4"]:has(#lane-c:not([hidden])) .transmission .label{grid-column:1/-1;display:none}
+.station[data-phase="4"]:has(#lane-c:not([hidden])) .transmission p{grid-column:1;grid-row:1/3;margin:0;font-size:12px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.station[data-phase="4"]:has(#lane-c:not([hidden])) #phase-line{grid-column:2;grid-row:1;position:static;white-space:nowrap;text-align:right;font-size:9px}
+.station[data-phase="4"]:has(#lane-c:not([hidden])) .rush-status{grid-column:2;grid-row:2}
+.station[data-phase="4"]:has(#lane-c:not([hidden])) .control-panel{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.station[data-phase="4"]:has(#lane-c:not([hidden])) .lane-panel{grid-template-columns:1fr;gap:4px;padding:0}
+.station[data-phase="4"]:has(#lane-c:not([hidden])) .lane-panel.lane-alt{border-top:0;border-left:1px dashed #aaa991;padding:0 0 0 8px}
+.station[data-phase="4"]:has(#lane-c:not([hidden])) .lane-readout div{display:flex;align-items:center;justify-content:space-between;gap:5px;flex:1}
+.station[data-phase="4"]:has(#lane-c:not([hidden])) .lane-readout span{text-align:right;margin-top:0;white-space:nowrap}
+.station[data-phase="4"]:has(#lane-c:not([hidden])) .lane-readout b{font-size:10px}
+.station[data-phase="4"]:has(#lane-c:not([hidden])) .control-panel .route{min-height:45px;padding:5px 7px;gap:5px}
+.station[data-phase="4"]:has(#lane-c:not([hidden])) .control-panel .route[aria-pressed=true]{padding:4px 6px}
+.station[data-phase="4"]:has(#lane-c:not([hidden])) .route small{display:none}
+.station[data-phase="4"]:has(#lane-c:not([hidden])) .route b{font-size:clamp(12px,1.4vw,17px)}
+.station[data-phase="4"]:has(#lane-c:not([hidden])) .route .symbol{font-size:18px}
+.station[data-phase="4"]:has(#lane-c:not([hidden])) .crossing{padding-top:4px;gap:8px}
+.station[data-phase="4"]:has(#lane-c:not([hidden])) .crossing button{min-height:44px;flex:none}
+@media(max-width:700px){
+  .station[data-phase]{padding-top:5px;padding-bottom:4px}
+  .station[data-phase] footer{display:none}
+  .station[data-phase] .mast{padding-bottom:3px}
+  .station[data-phase] .mast .icon-btn{width:44px;height:44px;flex:none}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .desk{padding:5px 7px;gap:5px;border-bottom-width:2px}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .transmission{grid-template-columns:minmax(0,1fr) auto;min-height:24px}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .transmission p{font-size:10.5px;line-height:1.12}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) #phase-line{font-size:8px}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .rush-status{padding:2px 4px;font-size:8px}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .control-panel{grid-template-columns:1fr;gap:3px}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .lane-panel{grid-template-columns:minmax(86px,.9fr) minmax(0,2fr);gap:5px;align-items:center}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .lane-panel.lane-alt{border-left:0;border-top:1px dashed #aaa991;padding:3px 0 0}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .lane-readout{gap:4px}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .lane-readout .lane-badge{width:19px;height:20px;font-size:11px}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .lane-readout div{display:block}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .lane-readout b{font-size:9px;line-height:1.2}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .lane-readout span{font-size:9px;text-align:left;white-space:normal;margin-top:2px}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .control-panel .controls{gap:4px}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .control-panel .route{min-height:44px;padding:3px 5px;gap:4px}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .control-panel .route[aria-pressed=true]{padding:2px 4px}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .route b{font-size:12px;white-space:nowrap}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .route .symbol{font-size:14px}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .route kbd{display:none}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .crossing button{min-height:44px;padding:5px 8px;font-size:11px}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .crossing span{font-size:10px;line-height:1.2}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .chart .toast{top:auto;bottom:5px;left:5px;right:auto;max-width:65%;font-size:9px}
+}
+@media(max-width:360px){
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .desk{padding-inline:5px}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .lane-panel{grid-template-columns:minmax(81px,.85fr) minmax(0,2fr)}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .control-panel .route{padding-inline:4px;gap:3px}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .control-panel .route[aria-pressed=true]{padding-inline:3px}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .route b{font-size:11px}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .transmission p{font-size:10px}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .rush-status{font-size:7px}
+}
+@media(max-height:560px) and (min-width:600px){
+  .station[data-phase]{padding-top:2px;padding-bottom:2px}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .desk{gap:4px;padding:3px 7px;border-bottom-width:2px}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .transmission{grid-template-columns:minmax(0,1fr) auto;min-height:16px}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .transmission p{font-size:10px;-webkit-line-clamp:1}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) #phase-line{display:none}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .rush-status{font-size:9px;padding:2px 5px;grid-row:1}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .control-panel{gap:5px}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .lane-panel.lane-alt{padding-left:5px}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .lane-readout div{gap:3px}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .lane-readout b,.station[data-phase="4"]:has(#lane-c:not([hidden])) .lane-readout span{font-size:9px}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .lane-readout .lane-badge{width:19px;height:19px;font-size:11px}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .control-panel .route{min-height:44px;padding:3px 5px;gap:4px}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .control-panel .route[aria-pressed=true]{padding:2px 4px}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .route b{font-size:12px}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .route .symbol{font-size:15px}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .crossing{padding-top:2px}
+  .station[data-phase="4"]:has(#lane-c:not([hidden])) .crossing button{min-height:44px;padding:4px 8px}
+}
