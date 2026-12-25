@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Harbor, PHASES, TARGET, LIMIT, YIELD_TIME, REPAIR_STREAK } from '../src/game/Harbor.ts';
+import { Harbor, PHASES, TARGET, LIMIT, YIELD_TIME, REPAIR_STREAK, SUPPLIES, TRAINING_TARGET, SLOW_DURATION, SLOW_FACTOR, EXPRESS_BONUS, REVEAL_POINT } from '../src/game/Harbor.ts';
 
 function snapshot(h) {
   return structuredClone({status:h.status,routes:h.routes,phase:h.phase,elapsed:h.elapsed,
@@ -24,7 +24,7 @@ function guide(h) {
   if(h.priority) h.yieldWay();
   for(const approach of [0,1]) {
     const b=h.incomingFor(approach);
-    if(b) h.choose(b.dock,approach);
+    if(b&&!b.requestPending) h.choose(b.dock,approach);
   }
 }
 test('first phase: immediate decision, at least three actual route changes and phase 2 by 45 s', () => {
@@ -123,4 +123,44 @@ test('simultaneous mistakes: both errors are individually identified for analyti
   assert.equal(events.filter(e=>e==='error').length,2);
   assert.deepEqual(h.mistakesThisStep,[{mistakes:before+1,reason:'wrong_dock'},{mistakes:before+2,reason:'wrong_dock'}]);
   assert.equal(h.mistakes,before+2);
+});
+
+test('supplies debit only after validation; repair, shield and slow apply and reset with correct limits', () => {
+  const h=seededHarbor();let bank=10000;const debit=n=>{if(n>bank)return false;bank-=n;return true};
+  h.start();assert.equal(h.buy('repair',debit),false);assert.equal(bank,10000);
+  assert.equal(h.buy('slow',()=>false),false);assert.equal(h.slowRemaining,0);
+  h.pause();assert.ok(h.buy('slow',debit));assert.equal(h.slowRemaining,SLOW_DURATION);
+  assert.equal(h.buy('slow',debit),false);const paused=snapshot(h);
+  h.step(2);assert.deepEqual(snapshot(h),paused);assert.equal(h.slowRemaining,SLOW_DURATION);
+  h.resume();const first=h.boats[0],progress=first.progress;h.step(1);
+  assert.ok(Math.abs((first.progress-progress)*first.travel-SLOW_FACTOR)<1e-8);
+  assert.equal(h.slowRemaining,SLOW_DURATION-1);
+  assert.ok(h.buy('shield',debit));assert.equal(h.buy('shield',debit),false);
+  sail(h,()=>{},h=>h.mistakes===1);
+  assert.equal(h.insured,false);assert.equal(h.lives,LIMIT);assert.equal(h.delivered,0);
+  sail(h,h=>{for(const lane of [0,1]){const b=h.incomingFor(lane);if(b)h.choose(1-b.dock,lane)}},h=>h.mistakes===2);
+  assert.equal(h.lives,LIMIT-1);assert.ok(h.buy('repair',debit));assert.equal(h.lives,LIMIT);
+  assert.equal(h.buy('repair',debit),false);assert.equal(h.mistakes,2);
+  assert.equal(bank,10000-SUPPLIES.slow.price-SUPPLIES.shield.price-SUPPLIES.repair.price);
+  assert.equal(h.spent,SUPPLIES.slow.price+SUPPLIES.shield.price+SUPPLIES.repair.price);
+  h.start();assert.deepEqual(h.supplies,{repair:0,slow:0,shield:0});assert.equal(h.spent,0);assert.equal(h.slowRemaining,0);
+});
+
+test('training reaches both new stages, reveals requests fairly; express gains bonus and never overlaps with special order', () => {
+  const h=seededHarbor();h.start('training');assert.equal(h.target,TRAINING_TARGET);
+  let pending=0,express=0,reveals=0,phases=[];
+  for(let i=0;i<10000&&h.status==='active';i++){
+    guide(h);
+    for(const b of h.boats){
+      if(b.requestPending){pending++;assert.ok(!b.express&&!b.crossing);assert.ok((.54-REVEAL_POINT)*b.travel>2);}
+      if(b.express){express++;assert.ok(!b.crossing&&!b.requestPending);}
+    }
+    const ev=h.step(.05);
+    if(ev.includes('reveal'))reveals++;
+    if(ev.includes('phase'))phases.push(h.delivered);
+  }
+  assert.deepEqual(phases,[3,8]);assert.equal(h.status,'won');assert.equal(h.delivered,15);
+  assert.equal(h.lives,LIMIT);assert.ok(express>0);assert.ok(pending>0);assert.ok(reveals>0);
+  const e=seededHarbor();e.start();e.boats=[{id:999,dock:0,path:0,progress:.999,approach:0,travel:7,crossing:false,yielded:false,hold:0,conflict:false,express:true}];
+  e.step(.05);assert.equal(e.score,100+EXPRESS_BONUS);
 });

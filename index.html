@@ -5,13 +5,13 @@
   <div class="brand"><svg class="crest" width="52" height="54" viewBox="0 0 52 54" fill="none" aria-hidden="true"><rect x="1" y="1" width="50" height="52" rx="9" stroke="currentColor"/><path d="M8 37q5 4 10 0 5 4 10 0 5 4 10 0 4 3 7 1m-34-7 4 4h24l4-9-9 2-2-9h-4v-4h-3v4h-7l-3 10z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m6 13 8-4m-6 8 10-5M21 24h3m3 0h3" stroke="currentColor" stroke-width="2"/></svg><div><small class="label">ВЛАДИВОСТОК · ПОРТОВАЯ СЛУЖБА</small><h1>Последний паром</h1></div></div>
   <div class="head-tools"><span class="call-sign">ДИСПЕТЧЕРСКАЯ<b><i></i> КАНАЛ 16</b></span><button id="pause" class="icon-btn" title="Пауза (P / Esc)" aria-label="Пауза" disabled><span aria-hidden="true" class="pause-bars"></span></button></div>
 </header>
-<section class="strip" aria-label="Состояние смены"><div class="phase-stat"><small>ЭТАП</small><b id="phase">01 / 03</b></div><div><small>ДОСТАВЛЕНО</small><b id="delivered">0 / 112</b></div><div><small>ОЧКИ</small><b id="score">0000</b></div><div><small>ЗАПАС ОШИБОК</small><b id="lives">● ● ●</b></div></section>
+<section class="strip" aria-label="Состояние смены"><div class="phase-stat"><small>ЭТАП</small><b id="phase">01 / 03</b></div><div><small>ДОСТАВЛЕНО</small><b id="delivered">0 / 112</b></div><div><small>ОЧКИ</small><b id="score">0000</b></div><div><small>ОШИБКИ</small><b id="lives">● ● ●</b></div><button id="supply-toggle" class="wallet-stat" title="Открыть снабжение (C)" aria-label="Снабжение, открыть магазин" disabled><small>СНАБЖЕНИЕ <span aria-hidden="true">↗</span></small><b id="wallet-balance">0</b></button></section>
 <section class="chart" id="chart-frame" aria-label="Карта движения паромов">
   <div id="game"></div>
-  <div class="map-tag"><i></i> КАРТА АКВАТОРИИ <span>/ VVO</span></div>
+  <div class="map-tag"><i></i> КАРТА АКВАТОРИИ <span>/ VVO</span></div><div id="effect-tag" class="effect-tag" hidden></div>
 
   <div class="toast" id="toast" hidden></div>
-  <div class="overlay" id="overlay"><article class="card" role="dialog" aria-labelledby="title" aria-describedby="description"><small id="eyebrow" class="label">ИНСТРУКТАЖ / СМЕНА 01</small><h2 id="title">Вахта начинается.</h2><p id="description">Первый паром идёт к ◆: сразу открой «Золотой». Переключай путь до буя. После 5 доставок откроется второй независимый вход. В смене 112 рейсов и 3 запаса ошибки.</p><button id="action">Принять вахту</button></article></div>
+
 </section>
 <section class="desk" aria-label="Пульт диспетчера">
   <div class="transmission"><small class="label">РАДИОЭФИР</small><p id="message" role="status">Пульт готов. Выход на связь после начала смены.</p><span id="phase-line">01 · РАЗГОН</span></div>
@@ -27,5 +27,19 @@
   </div>
   <div class="crossing" id="crossing" hidden><span id="crossing-message">Поперечный фарватер открыт.</span><button id="yield">Пропустить буксир <kbd>H</kbd></button></div>
 </section>
-<footer><span>КАРТА СХЕМАТИЧЕСКАЯ · 43°06′ С. Ш.</span><span>А: 1 / 2 или пробел · Б: 3 / 4 · H — буксир · P — пауза</span></footer>
-</main><script type="module" src="./src/main.ts"></script></body></html>
+<footer><span>КАРТА СХЕМАТИЧЕСКАЯ · 43°06′ С. Ш.</span><span>А: 1 / 2 или пробел · Б: 3 / 4 · H — буксир · C — снабжение · P — пауза</span></footer>
+</main>
+  <div class="overlay" id="overlay" hidden><article class="card" role="dialog" aria-modal="true" aria-labelledby="title" aria-describedby="description"><small id="eyebrow" class="label">ИНСТРУКТАЖ / СМЕНА 01</small><h2 id="title">Вахта начинается.</h2><p id="description">Первый паром идёт к ◆: сразу открой «Золотой». Переключай путь до буя. После 5 доставок откроется второй независимый вход. В смене 112 рейсов и 3 запаса ошибки.</p><button id="action">Продолжить</button><button id="home" class="secondary-action">В главное меню</button></article></div>
+<div id="supply-overlay" class="supply-overlay" role="dialog" aria-modal="true" aria-labelledby="supply-title" hidden>
+  <article class="supply-card">
+    <header class="supply-header"><div><small class="label">ПОРТОВОЙ СКЛАД / 01</small><h2 id="supply-title">Снабжение</h2><p>Смена на паузе. Кредиты тратятся отдельно от очков.</p></div><div class="supply-wallet"><small>КРЕДИТЫ</small><b id="supply-balance">0</b></div></header>
+    <section class="supply-grid" aria-label="Расходники">
+      <article class="supply-item"><div class="supply-icon repair-icon" aria-hidden="true">+</div><div><h3>Ремонт</h3><p>Восстановить один запас ошибки, не более трёх.</p><small id="stock-repair">2 доступно</small></div><button id="buy-repair" aria-label="Купить ремонт за 850 кредитов">850 <span>кр.</span></button></article>
+      <article class="supply-item"><div class="supply-icon slow-icon" aria-hidden="true">◷</div><div><h3>Замедление</h3><p>Порт движется на 60% скорости в течение 8 секунд.</p><small id="stock-slow">3 доступно</small></div><button id="buy-slow" aria-label="Купить замедление за 600 кредитов">600 <span>кр.</span></button></article>
+      <article class="supply-item"><div class="supply-icon shield-icon" aria-hidden="true">◇</div><div><h3>Страховка</h3><p>Следующая ошибка не отнимает жизнь. Рейс всё равно потерян.</p><small id="stock-shield">2 доступно</small></div><button id="buy-shield" aria-label="Купить страховку за 900 кредитов">900 <span>кр.</span></button></article>
+    </section>
+    <p id="supply-hint" class="supply-hint" role="status">Покупки действуют только в текущей смене.</p>
+    <button class="supply-close" id="supply-close">Вернуться к пульту <kbd>Esc</kbd></button>
+  </article>
+</div>
+<script type="module" src="./src/main.ts"></script></body></html>

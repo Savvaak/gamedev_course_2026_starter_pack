@@ -1,9 +1,24 @@
 import { FORK, YIELD_TIME, type Boat, type Dock, type Harbor } from './Harbor';
+import type { MapTheme } from './economy';
 type P = [number,number];
 type G = CanvasRenderingContext2D;
 export const COLORS = ['#88e7c2','#ffc08b'];
 export const DOCK_NAMES = ['▲ Русский','◆ Золотой'];
 const TAU = Math.PI*2;
+const PALETTES = {
+  night: {
+    start:['#27484f','#24424e','#2c3c50'],end:['#14383f','#17323d','#222f43'],
+    land:['#2c4d48','#284542'],coast:'#87a28a',topo:'#73907b40',dots:['#507064','#99aa81'],grid:'#adcbb51d',ring:'#91c1b313',wave:'#a6cbc525'
+  },
+  sunset: {
+    start:['#73514a','#60464b','#543954'],end:['#302e40','#372b3c','#2a253b'],
+    land:['#755744','#694d3f'],coast:'#dbb088',topo:'#f0c28d40',dots:['#a77f62','#e6bf91'],grid:'#ffd7a02a',ring:'#ffd0ad20',wave:'#f9c99b28'
+  },
+  radar: {
+    start:['#122d25','#0d2c24','#0b211d'],end:['#081c19','#071a18','#061713'],
+    land:['#203a2b','#172c23'],coast:'#75bf86',topo:'#7ade8c36',dots:['#366849','#95de9d'],grid:'#70e1942d',ring:'#70e19435',wave:'#92ef9a28'
+  }
+} as const;
 let cache: HTMLCanvasElement | undefined;
 let signature = '';
 const lerp = (a:number,b:number,t:number) => a+(b-a)*t;
@@ -17,31 +32,32 @@ function circle(c:G,x:number,y:number,r:number,color:string,outline=false):void 
 function print(c:G,s:string,x:number,y:number,color:string,size=11,align:CanvasTextAlign='center',bold=false):void {
   c.fillStyle=color;c.textAlign=align;c.font=(bold?'700 ':'500 ')+size+'px ui-monospace, Consolas, monospace';c.fillText(s,x,y);
 }
-function terrain(c:G,w:number,h:number,points:P[],other=false):void {
+function terrain(c:G,w:number,h:number,points:P[],palette:typeof PALETTES[MapTheme],other=false):void {
   const scaled=points.map(([x,y])=>[x*w,y*h] as P);
-  c.save();path(c,scaled,other?'#284542':'#2c4d48','#87a28a',2);c.clip();
+  c.save();path(c,scaled,palette.land[other?1:0],palette.coast,2);c.clip();
   for(let i=0;i<12;i++){
     c.beginPath();for(let j=0;j<=100;j++){
       const x=j*w/100, y=(other?.65:.18)*h+i*8+Math.sin(j*.15+i*.18)*h*.045+Math.cos(j*.09)*h*.04;
       j?c.lineTo(x,y):c.moveTo(x,y);
-    }c.strokeStyle='#73907b40';c.lineWidth=1;c.stroke();
+    }c.strokeStyle=palette.topo;c.lineWidth=1;c.stroke();
   }
   for(let i=0;i<100;i++){
     const x=((i*347+41)%997)/997*w,y=((i*271+13)%641)/641*h;
-    c.fillStyle=i%6?'#507064':'#99aa81';c.fillRect(x,y,2+i%4,1);
+    c.fillStyle=palette.dots[i%6?0:1];c.fillRect(x,y,2+i%4,1);
   }c.restore();
 }
-function environment(c:G,w:number,h:number,phase:number):void{
+function environment(c:G,w:number,h:number,phase:number,theme:MapTheme):void{
+  const palette=PALETTES[theme];
   const sea=c.createLinearGradient(0,0,w,h);
-  sea.addColorStop(0,['#27484f','#24424e','#2c3c50'][phase]);sea.addColorStop(1,['#14383f','#17323d','#222f43'][phase]);
+  sea.addColorStop(0,palette.start[phase]);sea.addColorStop(1,palette.end[phase]);
   c.fillStyle=sea;c.fillRect(0,0,w,h);
-  for(let x=0;x<w;x+=26)for(let y=0;y<h;y+=26){c.fillStyle='#adcbb51d';c.fillRect(x,y,1.3,1.3)}
-  for(let i=1;i<7;i++) {c.beginPath();c.ellipse(w*.5,h*.5,w*(.1+i*.077),h*(.1+i*.085),0,0,TAU);c.strokeStyle='#91c1b313';c.lineWidth=1;c.stroke()}
-  for(let i=0;i<85;i++){const x=((i*197+21)%821)*w/821,y=((i*139+23)%641)*h/641;path(c,[[x,y],[x+3,y-.5],[x+7,y+.5]],undefined,'#a6cbc525')}
-  terrain(c,w,h,[[0,0],[.38,0],[.32,.07],[.26,.095],[.24,.15],[.18,.17],[.165,.24],[.12,.26],[.10,.30],[.05,.28],[0,.35]]);
-  terrain(c,w,h,[[.65,0],[1,0],[1,.37],[.93,.31],[.90,.32],[.86,.24],[.81,.21],[.785,.16],[.74,.14],[.72,.09]]);
-  terrain(c,w,h,[[0,.84],[.05,.80],[.10,.83],[.15,.90],[.18,.92],[.20,1],[0,1]],true);
-  terrain(c,w,h,[[.82,1],[.86,.91],[.92,.89],[.96,.80],[1,.78],[1,1]],true);
+  for(let x=0;x<w;x+=26)for(let y=0;y<h;y+=26){c.fillStyle=palette.grid;c.fillRect(x,y,1.3,1.3)}
+  for(let i=1;i<7;i++) {c.beginPath();c.ellipse(w*.5,h*.5,w*(.1+i*.077),h*(.1+i*.085),0,0,TAU);c.strokeStyle=palette.ring;c.lineWidth=1;c.stroke()}
+  for(let i=0;i<85;i++){const x=((i*197+21)%821)*w/821,y=((i*139+23)%641)*h/641;path(c,[[x,y],[x+3,y-.5],[x+7,y+.5]],undefined,palette.wave)}
+  terrain(c,w,h,[[0,0],[.38,0],[.32,.07],[.26,.095],[.24,.15],[.18,.17],[.165,.24],[.12,.26],[.10,.30],[.05,.28],[0,.35]],palette);
+  terrain(c,w,h,[[.65,0],[1,0],[1,.37],[.93,.31],[.90,.32],[.86,.24],[.81,.21],[.785,.16],[.74,.14],[.72,.09]],palette);
+  terrain(c,w,h,[[0,.84],[.05,.80],[.10,.83],[.15,.90],[.18,.92],[.20,1],[0,1]],palette,true);
+  terrain(c,w,h,[[.82,1],[.86,.91],[.92,.89],[.96,.80],[1,.78],[1,1]],palette,true);
   // Small dock buildings, yellow windows, docks and beacons are original cartographic marks.
   for(const side of [0,1]){
     const xx=w*(side?.862:.135), yy=h*.19;
@@ -140,29 +156,37 @@ function lanes(c:G,h:Harbor,w:number,ht:number):void{
 function vessel(c:G,b:Vessel,w:number,h:number):void{
   const a=place(b,w,h),next=place(b,w,h,Math.min(.9999,b.progress+.002));
   const ang=Math.atan2(next[1]-a[1],next[0]-a[0])+Math.PI/2;
+  const marking=b.requestPending?'#ffe1a1':COLORS[b.dock];
   c.save();c.translate(...a);c.rotate(ang);const f=w<550?.9:1.12;c.scale(f,f);
   path(c,[[-5,10],[-7,15],[-8,20]],undefined,'#aecfc18a',1.5);
   path(c,[[5,10],[7,15],[8,20]],undefined,'#aecfc18a',1.5);
   path(c,[[0,-15],[5,-11],[8,-3],[7,12],[-7,12],[-8,-3],[-5,-11]],b.conflict?'#ad9b91':'#f0dec0','#0c2b32',1.5);
-  c.fillStyle='#3c5c57';c.fillRect(-4,-4,8,10);c.fillStyle=COLORS[b.dock];c.fillRect(-4,-6,8,2);
+  c.fillStyle='#3c5c57';c.fillRect(-4,-4,8,10);c.fillStyle=marking;c.fillRect(-4,-6,8,2);
+  if(b.express){path(c,[[-3,-2],[0,-5],[3,-2],[0,-.5]],'#ffe49a');path(c,[[-3,12],[-3,25]],undefined,'#ffe0a6',1.4);path(c,[[3,12],[3,25]],undefined,'#ffe0a6',1.4);}
   c.fillStyle='#bc774d';c.fillRect(-2,1,4,4);c.restore();
 
   const lane=b.approach??0,side=lane===0?-1:1,x=a[0]+side*(w<550?25:30),y=a[1]-14;
-  const label=LANE_NAMES[lane]+' '+(b.dock===0?'▲':'◆');
+  const label=LANE_NAMES[lane]+' '+(b.requestPending?'?':b.dock===0?'▲':'◆');
   c.fillStyle='#102c32';c.fillRect(x-15,y-10,30,19);
-  c.strokeStyle=COLORS[b.dock];c.lineWidth=1;c.strokeRect(x-15,y-10,30,19);
-  print(c,label,x,y+4,COLORS[b.dock],12,'center',true);
+  c.strokeStyle=marking;c.lineWidth=b.express||b.requestPending?2:1;c.strokeRect(x-15,y-10,30,19);
+  print(c,label,x,y+4,marking,12,'center',true);
+  if(b.path===null&&(b.express||b.requestPending||b.requestRevealed)){
+    const tag=b.express?'ЭКСП.':b.requestPending?'ОЖИД.':'УТОЧН.';
+    const tint=b.requestPending?'#ffe1a1':b.express?'#fff0ad':'#b9effe';
+    c.fillStyle='#132832';c.fillRect(x-21,y-22,42,13);
+    print(c,tag,x,y-12,tint,8,'center',true);
+  }
   if(b.crossing&&!b.yielded&&b.path===null){
     circle(c,a[0]-side*16,a[1]-12,9,'#ffbe82');
     print(c,'!',a[0]-side*16,a[1]-8,'#402618',12,'center',true);
   }
   if(b.hold&&b.hold>0)print(c,'ОЖИДАНИЕ',a[0],a[1]+24,'#fbd3a7',9,'center',true);
 }
-export function drawChart(c:G,h:Harbor):void{
-  const w=c.canvas.width,ht=c.canvas.height,key=[w,ht,h.phase].join(':');
+export function drawChart(c:G,h:Harbor,theme:MapTheme='night'):void{
+  const w=c.canvas.width,ht=c.canvas.height,key=[w,ht,h.phase,theme].join(':');
   if(!cache||signature!==key){
     cache=document.createElement('canvas');cache.width=w;cache.height=ht;
-    const ctx=cache.getContext('2d');if(ctx)environment(ctx,w,ht,h.phase);signature=key;
+    const ctx=cache.getContext('2d');if(ctx)environment(ctx,w,ht,h.phase,theme);signature=key;
   }
   c.drawImage(cache,0,0);lanes(c,h,w,ht);
   if(h.status==='ready'){

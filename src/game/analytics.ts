@@ -2,7 +2,7 @@
 type Value = string | number | boolean;
 type Params = Record<string, Value>;
 type Send = (goal: string, parameters: Params) => void;
-export const GAME_VERSION = '1.1.0';
+export const GAME_VERSION = '1.2.0';
 
 const goals = new Set(['first_action', 'first_delivery', 'phase_2_reached',
   'phase_3_reached', 'routing_error', 'shift_completed', 'game_over', 'restart']);
