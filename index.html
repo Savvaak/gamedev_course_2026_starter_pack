@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102a30"><title>Последний паром · Диспетчер Владивостока</title></head>
 <body><main class="station">
-<header><div><small>ДИСПЕТЧЕРСКАЯ · ВЛАДИВОСТОК</small><h1>Последний паром</h1></div><span class="freq">VHF / 16</span></header>
-<section class="strip" aria-label="Состояние смены"><span>Доставки <b id="delivered">0 / 8</b></span><span>Очки <b id="score">0</b></span><span>Запас ошибок <b id="lives">3</b></span></section>
+<header><div><small>ДИСПЕТЧЕРСКАЯ · ВЛАДИВОСТОК</small><h1>Последний паром</h1></div><div class="head-tools"><span class="freq">VHF / 16</span><button id="pause" aria-label="Пауза" disabled>Ⅱ</button></div></header>
+<section class="strip" aria-label="Состояние смены"><span>Фаза <b id="phase">1 / 3</b></span><span>Доставки <b id="delivered">0 / 20</b></span><span>Очки <b id="score">0</b></span><span>Запас ошибок <b id="lives">3</b></span></section>
 <section class="chart" aria-label="Карта движения паромов"><div id="game"></div><div class="overlay" id="overlay"><article><small id="eyebrow">ПОРТОВАЯ СЛУЖБА</small><h2 id="title">Последний паром</h2><p id="description">Посмотри на знак над паромом. До развилки включи маршрут к причалу с таким же знаком. Три промаха заканчивают смену.</p><button id="action">Начать смену</button></article></div></section>
-<section class="desk"><div class="message" id="message" role="status">Выбери путь, прежде чем паром минует буй.</div><div class="controls" aria-label="Маршрут"><button id="route0">▲ Русский <kbd>1</kbd></button><button id="route1">◆ Золотой <kbd>2</kbd></button></div></section>
+<section class="desk"><div class="message" id="message" role="status">Выбери путь, прежде чем паром минует буй.</div><div class="phase-line" id="phase-line">Фаза 1 · Тихая вода</div><div class="controls" aria-label="Маршрут"><button id="route0">▲ Русский <kbd>1</kbd></button><button id="route1">◆ Золотой <kbd>2</kbd></button></div></section>
 </main><script type="module" src="./src/main.ts"></script></body></html>
