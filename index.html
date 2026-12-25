@@ -1,8 +1,20 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102a30"><title>Последний паром · Диспетчер Владивостока</title></head>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102b30"><meta name="description" content="Последний паром: одна ночная смена в диспетчерской Владивостока. Разводи паромы по причалам до последнего рейса."><title>Последний паром · Диспетчер Владивостока</title></head>
 <body><main class="station">
-<header><div><small>ДИСПЕТЧЕРСКАЯ · ВЛАДИВОСТОК</small><h1>Последний паром</h1></div><div class="head-tools"><span class="freq">VHF / 16</span><button id="pause" aria-label="Пауза" disabled>Ⅱ</button></div></header>
-<section class="strip" aria-label="Состояние смены"><span>Фаза <b id="phase">1 / 3</b></span><span>Доставки <b id="delivered">0 / 20</b></span><span>Очки <b id="score">0</b></span><span>Запас ошибок <b id="lives">3</b></span></section>
-<section class="chart" aria-label="Карта движения паромов"><div id="game"></div><div class="overlay" id="overlay"><article><small id="eyebrow">ПОРТОВАЯ СЛУЖБА</small><h2 id="title">Последний паром</h2><p id="description">Посмотри на знак над паромом. До развилки включи маршрут к причалу с таким же знаком. Три промаха заканчивают смену.</p><button id="action">Начать смену</button></article></div></section>
-<section class="desk"><div class="message" id="message" role="status">Выбери путь, прежде чем паром минует буй.</div><div class="phase-line" id="phase-line">Фаза 1 · Тихая вода</div><div class="controls" aria-label="Маршрут"><button id="route0">▲ Русский <kbd>1</kbd></button><button id="route1">◆ Золотой <kbd>2</kbd></button></div></section>
+<header class="mast">
+  <div class="brand"><svg class="crest" width="52" height="54" viewBox="0 0 52 54" fill="none" aria-hidden="true"><rect x="1" y="1" width="50" height="52" rx="9" stroke="currentColor"/><path d="M8 37q5 4 10 0 5 4 10 0 5 4 10 0 4 3 7 1m-34-7 4 4h24l4-9-9 2-2-9h-4v-4h-3v4h-7l-3 10z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m6 13 8-4m-6 8 10-5M21 24h3m3 0h3" stroke="currentColor" stroke-width="2"/></svg><div><small class="label">ВЛАДИВОСТОК · ПОРТОВАЯ СЛУЖБА</small><h1>Последний паром</h1></div></div>
+  <div class="head-tools"><span class="call-sign">ДИСПЕТЧЕРСКАЯ<b><i></i> КАНАЛ 16</b></span><button id="pause" class="icon-btn" title="Пауза (P / Esc)" aria-label="Пауза" disabled>Ⅱ</button></div>
+</header>
+<section class="strip" aria-label="Состояние смены"><div class="phase-stat"><small>ЭТАП</small><b id="phase">01 / 03</b></div><div><small>ДОСТАВЛЕНО</small><b id="delivered">0 / 20</b></div><div><small>ОЧКИ</small><b id="score">0000</b></div><div><small>ЗАПАС ОШИБОК</small><b id="lives">● ● ●</b></div></section>
+<section class="chart" id="chart-frame" aria-label="Карта движения паромов">
+  <div id="game"></div>
+  <div class="map-tag"><i></i> КАРТА АКВАТОРИИ <span>/ VVO</span></div>
+  <div class="toast" id="toast" hidden></div>
+  <div class="overlay" id="overlay"><article class="card" role="dialog" aria-labelledby="title" aria-describedby="description"><small id="eyebrow" class="label">ИНСТРУКТАЖ / СМЕНА 01</small><h2 id="title">Вахта начинается.</h2><p id="description">Над паромом указан причал: ▲ или ◆. Включи путь с тем же знаком, пока паром не прошёл светящийся буй. Три ошибки закончат смену.</p><button id="action">Принять вахту</button></article></div>
+</section>
+<section class="desk" aria-label="Пульт диспетчера">
+  <div class="transmission"><small class="label">РАДИОЭФИР</small><p id="message" role="status">Пульт готов. Выход на связь после начала смены.</p><span id="phase-line">01 · ТИХАЯ ВОДА</span></div>
+  <div class="controls"><button id="route0" class="route mint"><span class="symbol">▲</span><span><small>ПРИЧАЛ 01</small><b>Русский</b></span><kbd>1</kbd></button><button id="route1" class="route peach"><span class="symbol">◆</span><span><small>ПРИЧАЛ 02</small><b>Золотой</b></span><kbd>2</kbd></button></div>
+</section>
+<footer><span>КАРТА СХЕМАТИЧЕСКАЯ · 43°06′ С. Ш.</span><span>1 / 2 — причал · пробел — сменить · P — пауза</span></footer>
 </main><script type="module" src="./src/main.ts"></script></body></html>
